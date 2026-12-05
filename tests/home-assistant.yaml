@@ -1,0 +1,38 @@
+homeassistant:
+  name: Climate Scheduler Test
+  time_zone: Europe/Rome
+  unit_system: metric
+frontend:
+config:
+api:
+
+input_boolean:
+  scheduler_test_heater:
+
+template:
+  - sensor:
+      - name: Scheduler test temperature
+        device_class: temperature
+        unit_of_measurement: '°C'
+        state: 16
+    switch:
+      - name: Scheduler test heater
+        state: "{{ is_state('input_boolean.scheduler_test_heater', 'on') }}"
+        turn_on:
+          action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.scheduler_test_heater
+        turn_off:
+          action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.scheduler_test_heater
+
+climate:
+  - platform: generic_thermostat
+    name: Scheduler test thermostat
+    heater: switch.scheduler_test_heater
+    target_sensor: sensor.scheduler_test_temperature
+    min_temp: 7
+    max_temp: 30
+    target_temp: 18
+    precision: 0.5

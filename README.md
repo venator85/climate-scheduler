@@ -1,0 +1,68 @@
+# Climate Scheduler
+
+Card Lovelace e integrazione per la programmazione giornaliera del riscaldamento. La card modifica le fasce a quarti d’ora, le temperature e i preset. L’integrazione esegue il programma sul server una volta premuto **Applica**. Il termostato deve supportare la modalità riscaldamento e una temperatura obiettivo. L’opzione **Spegni** richiede la modalità `off`.
+
+## Prima installazione
+
+1. Da un checkout del progetto, esegui `./scripts/install.sh /percorso/config`, indicando la cartella che contiene `configuration.yaml`. Puoi usare la condivisione Samba di Home Assistant OS o la cartella montata in `/config` con Home Assistant Container. Lo script richiede Node.js (raccomandato 22 o successivo) e rsync. Per produrre un pacchetto da copiare a mano, esegui `./scripts/install.sh` e copia il contenuto di `dist/` nella configurazione di HA.
+2. Riavvia Home Assistant. In **Impostazioni → Dispositivi e servizi → Aggiungi integrazione**, cerca **Climate Scheduler** e conferma l’attivazione.
+3. In **Impostazioni → Dashboard → ⋮ → Risorse**, aggiungi `/local/climate-scheduler.js?v=1` come **Modulo JavaScript**. Ricarica la dashboard.
+4. In modifica della dashboard, scegli **Aggiungi card → Climate Scheduler** e seleziona l’entità `climate`. La card mostrerà **Nessuna programmazione attiva** finché premi **Applica** per la prima volta.
+
+## Configurazione della card
+
+In **Modifica dashboard → Modifica card** puoi selezionare il termostato e impostare il titolo e la temperatura predefinita delle nuove fasce. Le impostazioni facoltative partono da **Climate Scheduler** e **21 °C** (70 °F). La temperatura si esprime nell’unità configurata in Home Assistant. Un quarto d’ora che estende una fascia esistente ne eredita la temperatura.
+
+La configurazione YAML equivalente della card è
+
+```yaml
+type: custom:climate-scheduler
+entity: climate.riscaldamento_casa
+title: Riscaldamento casa
+default_temperature: 21
+```
+
+## Uso della card
+
+- **Riepilogo.** Una fiammella arancione piena indica la fascia programmata in corso e si aggiorna automaticamente. La riga **Nelle altre fasce** è sempre senza icona.
+- **Programmazione.** Apri la matita per selezionare o togliere quarti d’ora. Tocca l’etichetta dell’ora per selezionare o deselezionare tutti e quattro i quarti. Su smartphone la griglia è divisa in blocchi da sei ore. Il **bordo arancione tratteggiato** indica il quarto d’ora corrente nel fuso di Home Assistant.
+- **Temperature e preset.** Imposta la temperatura di ciascuna fascia e scegli se spegnere il riscaldamento o mantenere una temperatura nelle altre fasce. **Salva come preset** memorizza la bozza. **Carica preset** sostituisce la bozza. **Applica** attiva la programmazione.
+
+## Sviluppo e aggiornamenti
+
+Modifica `frontend/climate-scheduler.js` per l’interfaccia, oppure `custom_components/climate_scheduler/` per il motore. Esegui lo stesso script di installazione per copiare i file aggiornati. Dopo una modifica al frontend, incrementa il parametro della risorsa (per esempio da `?v=1` a `?v=2`) e ricarica la dashboard su browser o Companion App. Dopo una modifica al Python, riavvia Home Assistant.
+
+Programmi e preset di ogni entità sono salvati in `climate_scheduler.json` nella configurazione di HA. L’integrazione ripristina la fascia corrente al riavvio e usa il fuso configurato in Home Assistant. Durante il cambio all’ora legale salta i quarti inesistenti. Quando torna l’ora solare usa la stessa regola per ciascuna occorrenza dell’ora ripetuta.
+
+Le programmazioni sono associate agli ID delle entità sul server e proseguono anche se rimuovi una card dalla dashboard. Per sospendere il motore, disabilita l’integrazione Climate Scheduler in **Dispositivi e servizi**.
+
+## Test
+
+### Istanza Docker di sviluppo
+
+Il container `climate-scheduler-test` usa il termostato virtuale `climate.scheduler_test_thermostat`. La dashboard è disponibile [sul Mac tramite localhost](http://127.0.0.1:18129/lovelace/0) e [dagli altri dispositivi sulla LAN](http://10.24.5.125:18129/lovelace/0). Nella Companion App usa [l’indirizzo base dell’istanza](http://10.24.5.125:18129).
+
+Se il container è fermo, avvialo con `docker start climate-scheduler-test`. Per copiare la versione corrente usa `./scripts/install.sh /private/tmp/climate-scheduler-ha`, poi segui i passaggi in **Sviluppo e aggiornamenti**.
+
+### Test automatici
+
+```sh
+python3 -m unittest discover -s tests
+node --test tests/frontend.test.mjs
+```
+
+### Nuova istanza di test
+
+Per creare un’istanza separata con un termostato virtuale, usa la configurazione di test e ripeti i passaggi di prima installazione su [localhost:8129](http://127.0.0.1:8129).
+
+```sh
+mkdir -p .test-ha
+cp tests/home-assistant.yaml .test-ha/configuration.yaml
+./scripts/install.sh .test-ha
+docker run --rm --name climate-scheduler-local -p 127.0.0.1:8129:8123 \
+    -v "$PWD/.test-ha:/config" ghcr.io/home-assistant/home-assistant:2026.12.0
+```
+
+Per renderla accessibile sulla LAN, aggiungi anche `-p IP_LAN_DEL_MAC:8129:8123` al comando `docker run`, sostituendo `IP_LAN_DEL_MAC` con l’indirizzo del Mac sulla rete locale.
+
+Seleziona `climate.scheduler_test_thermostat` nella card. Controlla la modalità e il setpoint del termostato e lo stato di `switch.scheduler_test_heater` in **Strumenti per sviluppatori → Stati**.

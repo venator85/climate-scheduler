@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Enable Climate Scheduler",
+        "description": "Choose the thermostat when adding the card to your dashboard."
+      }
+    },
+    "abort": {
+      "already_configured": "Climate Scheduler is already enabled."
+    }
+  }
+}
