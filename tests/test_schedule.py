@@ -7,7 +7,7 @@ import unittest
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components" / "climate_scheduler"))
-from schedule import temperature_at, validate_schedule
+from schedule import active_override, control_target, manual_deadline, temperature_at, validate_schedule
 
 
 ROME = ZoneInfo("Europe/Rome")
@@ -52,3 +52,39 @@ class ScheduleTest(unittest.TestCase):
             schedule((1, 4, float("nan")))
         with self.assertRaises(ValueError):
             validate_schedule(schedule((1, 4, 31)), 7, 30)
+
+    def test_manual_heat_has_priority_until_the_deadline(self):
+        on = datetime(2026, 12, 5, 10, 0, tzinfo=timezone.utc)
+        end = datetime(2026, 12, 5, 11, 30, tzinfo=timezone.utc)
+        item = {
+            "schedule": {"value": schedule((49, 51, 22), fallback=17), "unit": "°C"},
+            "override": {"ends_at": manual_deadline(on, 90), "temperature": 23, "unit": "°C"},
+        }
+        self.assertEqual(control_target(item, on, ROME), ("heat", 23, "°C"))
+        self.assertEqual(control_target(item, end, ROME), ("heat", 22, "°C"))
+        self.assertEqual(item["override"]["ends_at"], int(end.timestamp() * 1000))
+
+    def test_expired_manual_heat_restores_preceding_mode_without_a_schedule(self):
+        instant = datetime(2026, 12, 5, tzinfo=timezone.utc)
+        item = {"schedule": None, "override": {
+            "ends_at": int(instant.timestamp() * 1000), "temperature": 25, "unit": "°C",
+            "previous": {"mode": "off", "temperature": 19, "unit": "°C"},
+        }}
+        self.assertEqual(control_target(item, instant, ROME), ("off", 19, "°C"))
+        self.assertIsNone(control_target({"schedule": None}, instant, ROME))
+
+    def test_manual_duration_preserves_elapsed_time_at_both_dst_transitions(self):
+        for date, expected_hour, fold in (("2026-03-29", 4, 0), ("2026-10-25", 2, 1)):
+            with self.subTest(date=date):
+                start = datetime.fromisoformat(f"{date}T01:45").replace(tzinfo=ROME)
+                end = datetime.fromtimestamp(manual_deadline(start, 90) / 1000, ROME)
+                self.assertEqual(end.timestamp() - start.timestamp(), 5400)
+                self.assertEqual((end.hour, end.minute), (expected_hour, 15))
+                self.assertEqual(end.fold, fold)
+                self.assertIsNone(active_override({"ends_at": int(end.timestamp() * 1000)}, end))
+
+    def test_manual_duration_rejects_invalid_values(self):
+        instant = datetime(2026, 12, 5, tzinfo=timezone.utc)
+        for minutes in (False, 0, -15, 16, 15.0, 15 * 10**20):
+            with self.subTest(minutes=minutes), self.assertRaises(ValueError):
+                manual_deadline(instant, minutes)

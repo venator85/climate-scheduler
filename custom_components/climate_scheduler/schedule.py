@@ -1,23 +1,27 @@
 """Validate daily schedules and resolve them using local wall time."""
 
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 import math
 from zoneinfo import ZoneInfo
 
 SLOT_COUNT = 96
 
 
+def validate_temperature(value, minimum, maximum):
+    if (
+        type(value) not in (int, float)
+        or not minimum <= value <= maximum
+        or not math.isfinite(value)
+    ):
+        raise ValueError("Temperatura fuori dai limiti del termostato.")
+    return value
+
+
 def validate_schedule(schedule, minimum=-math.inf, maximum=math.inf):
     """Return a new schedule with sorted, non-overlapping quarter-hour bands."""
 
     def temperature(value):
-        if (
-            type(value) not in (int, float)
-            or not minimum <= value <= maximum
-            or not math.isfinite(value)
-        ):
-            raise ValueError("Temperatura fuori dai limiti del termostato.")
-        return value
+        return validate_temperature(value, minimum, maximum)
 
     if not isinstance(schedule, dict):
         raise ValueError("Programmazione non valida.")
@@ -65,3 +69,34 @@ def temperature_at(schedule, instant: datetime, time_zone: ZoneInfo):
             return band["temperature"]
     fallback = schedule["fallback"]
     return fallback["temperature"] if fallback["mode"] == "heat" else None
+
+
+def epoch_ms(instant: datetime):
+    return int(instant.timestamp() * 1000)
+
+
+def manual_deadline(instant: datetime, minutes):
+    if type(minutes) is not int or minutes < 15 or minutes % 15:
+        raise ValueError("Scegli una durata in incrementi di 15 minuti.")
+    try:
+        return epoch_ms(instant.astimezone(UTC) + timedelta(minutes=minutes))
+    except OverflowError as err:
+        raise ValueError("La durata è troppo lunga.") from err
+
+
+def active_override(override, instant: datetime):
+    return override if override and override["ends_at"] > epoch_ms(instant) else None
+
+
+def control_target(item, instant: datetime, time_zone: ZoneInfo):
+    """Resolve the mode, target temperature and unit, in order of precedence."""
+    override = item.get("override")
+    if active_override(override, instant):
+        return "heat", override["temperature"], override["unit"]
+    if stored := item["schedule"]:
+        target = temperature_at(stored["value"], instant, time_zone)
+        return ("off" if target is None else "heat"), target, stored["unit"]
+    if override:
+        previous = override["previous"]
+        return previous["mode"], previous["temperature"], previous["unit"]
+    return None

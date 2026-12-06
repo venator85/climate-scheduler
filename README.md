@@ -27,12 +27,15 @@ default_temperature: 21
 - **Riepilogo.** Una fiammella arancione piena indica la fascia programmata in corso e si aggiorna automaticamente. La riga **Nelle altre fasce** è sempre senza icona.
 - **Programmazione.** Apri la matita per selezionare o togliere quarti d’ora. Tocca l’etichetta dell’ora per selezionare o deselezionare tutti e quattro i quarti. Su smartphone la griglia è divisa in blocchi da sei ore. Il **bordo arancione tratteggiato** indica il quarto d’ora corrente nel fuso di Home Assistant.
 - **Temperature e preset.** Imposta la temperatura di ciascuna fascia e scegli se spegnere il riscaldamento o mantenere una temperatura nelle altre fasce. **Salva come preset** memorizza la bozza. **Carica preset** sostituisce la bozza. **Applica** attiva la programmazione.
+- **Accensione manuale.** Premi la fiammella a sinistra della matita, scegli la temperatura obiettivo e la durata, poi premi **Avvia**. I valori iniziali sono **21 °C** e **1 h e 30 min**. La durata si può regolare a intervalli di 15 minuti. La pill arancione mostra il conto alla rovescia e la temperatura. Il tasto **Stop** conclude l’accensione in anticipo.
 
 ## Sviluppo e aggiornamenti
 
 Modifica `frontend/climate-scheduler.js` per l’interfaccia, oppure `custom_components/climate_scheduler/` per il motore. Esegui lo stesso script di installazione per copiare i file aggiornati. Dopo una modifica al frontend, incrementa il parametro della risorsa (per esempio da `?v=1` a `?v=2`) e ricarica la dashboard su browser o Companion App. Dopo una modifica al Python, riavvia Home Assistant.
 
-Programmi e preset di ogni entità sono salvati in `climate_scheduler.json` nella configurazione di HA. L’integrazione ripristina la fascia corrente al riavvio e usa il fuso configurato in Home Assistant. Durante il cambio all’ora legale salta i quarti inesistenti. Quando torna l’ora solare usa la stessa regola per ciascuna occorrenza dell’ora ripetuta.
+Programmi, preset e timer manuali di ogni entità sono salvati in `climate_scheduler.json` nella configurazione di HA. La modalità manuale ha precedenza fino alla scadenza o a **Stop**, quando torna in vigore la programmazione corrente. Se l’entità è ancora senza una programmazione, Home Assistant ripristina la modalità e il setpoint precedenti.
+
+Il timer conserva la scadenza originale al riavvio e misura il tempo effettivo anche durante i cambi d’ora. Le fasce programmate seguono invece il fuso configurato in Home Assistant. Durante il cambio all’ora legale saltano i quarti inesistenti. Al ritorno dell’ora solare, la stessa regola vale per entrambe le occorrenze dell’ora ripetuta.
 
 Le programmazioni sono associate agli ID delle entità sul server e proseguono anche se rimuovi una card dalla dashboard. Per sospendere il motore, disabilita l’integrazione Climate Scheduler in **Dispositivi e servizi**.
 

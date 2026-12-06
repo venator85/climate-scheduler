@@ -1,7 +1,7 @@
 """Persistent daily control of a Home Assistant climate entity."""
 
 from asyncio import Lock
-from datetime import datetime
+from datetime import UTC, datetime
 import json
 import logging
 from pathlib import Path
@@ -16,7 +16,11 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
-from homeassistant.helpers.event import async_track_state_change_event, async_track_utc_time_change
+from homeassistant.helpers.event import (
+    async_track_point_in_utc_time,
+    async_track_state_change_event,
+    async_track_utc_time_change,
+)
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 from homeassistant.util.file import write_utf8_file_atomic
@@ -27,14 +31,26 @@ try:
 except ImportError:
     from voluptuous import Required
 
-from .schedule import temperature_at, validate_schedule
+from .schedule import (
+    active_override,
+    control_target,
+    epoch_ms,
+    manual_deadline,
+    validate_schedule,
+    validate_temperature,
+)
 
 DOMAIN = "climate_scheduler"
+EMPTY_ENTITY = {"revision": 0, "schedule": None, "presets": []}
 _LOGGER = logging.getLogger(__name__)
 
 
 def _available(state):
     return state is not None and state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
+
+
+def _managed(item):
+    return bool(item["schedule"] or item.get("override"))
 
 
 def _convert_schedule(schedule, source, target):
@@ -83,6 +99,7 @@ class Scheduler:
         self.applied = {}
         self.failed = set()
         self.unlisten = None
+        self.unexpire = None
         self.active = True
 
     @property
@@ -94,9 +111,34 @@ class Scheduler:
         if self.unlisten:
             self.unlisten()
             self.unlisten = None
-        scheduled = [entity for entity, item in self.entities.items() if item["schedule"] is not None]
+        scheduled = [entity for entity, item in self.entities.items() if _managed(item)]
         if scheduled:
             self.unlisten = async_track_state_change_event(self.hass, scheduled, self.entity_changed)
+
+    @callback
+    def watch_expiry(self):
+        if self.unexpire:
+            self.unexpire()
+            self.unexpire = None
+        now = dt_util.utcnow()
+        deadline = min(
+            (override["ends_at"] for item in self.entities.values()
+             if (override := active_override(item.get("override"), now))),
+            default=None,
+        )
+        if self.active and deadline is not None:
+            self.unexpire = async_track_point_in_utc_time(
+                self.hass, self.tick, datetime.fromtimestamp(deadline / 1000, UTC)
+            )
+
+    async def save_item(self, entity, item):
+        previous = self.entities.get(entity, EMPTY_ENTITY)
+        entities = {**self.entities, entity: item}
+        await self.hass.async_add_executor_job(_write, self.path, entities)
+        self.entities = entities
+        if _managed(previous) != _managed(item):
+            self.watch_entities()
+        async_dispatcher_send(self.hass, f"{DOMAIN}:{entity}")
 
     async def entity_changed(self, event):
         if _available(event.data["old_state"]) == _available(event.data["new_state"]):
@@ -110,6 +152,7 @@ class Scheduler:
         async with self.lock:
             for entity in self.entities:
                 await self.reconcile(entity, dt_util.utcnow())
+            self.watch_expiry()
 
     async def started(self, _hass):
         await self.tick(dt_util.utcnow())
@@ -120,10 +163,11 @@ class Scheduler:
             if self.unlisten:
                 self.unlisten()
                 self.unlisten = None
+            self.watch_expiry()
 
     async def reconcile(self, entity, instant, context=None):
         item = self.entities.get(entity)
-        if not self.active or item is None or item["schedule"] is None:
+        if not self.active or item is None or not _managed(item):
             return True
 
         state = self.hass.states.get(entity)
@@ -131,12 +175,10 @@ class Scheduler:
             self.applied.pop(entity, None)
             return False
 
-        stored = item["schedule"]
-        target = temperature_at(stored["value"], instant, ZoneInfo(self.hass.config.time_zone))
+        mode, target, unit = control_target(item, instant, ZoneInfo(self.hass.config.time_zone))
         if target is not None:
-            target = round(TemperatureConverter.convert(target, stored["unit"], self.unit), 3)
-        if entity in self.applied and self.applied[entity] == target:
-            return True
+            target = round(TemperatureConverter.convert(target, unit, self.unit), 3)
+        desired = (mode, target)
 
         async def call(service, **data):
             await self.hass.services.async_call(
@@ -144,29 +186,33 @@ class Scheduler:
             )
 
         try:
-            if target is None:
-                if state.state != HVACMode.OFF:
-                    await call("set_hvac_mode", hvac_mode=HVACMode.OFF)
-            else:
-                if not state.attributes["min_temp"] <= target <= state.attributes["max_temp"]:
-                    raise ValueError("Temperatura programmata fuori dai limiti del termostato.")
-                if state.attributes.get("temperature") != target:
+            if self.applied.get(entity) != desired:
+                change_mode = state.state != mode
+                if change_mode and mode != HVACMode.HEAT:
+                    await call("set_hvac_mode", hvac_mode=mode)
+                if target is not None and state.attributes.get("temperature") != target:
+                    validate_temperature(target, state.attributes["min_temp"], state.attributes["max_temp"])
                     await call("set_temperature", temperature=target)
-                if state.state != HVACMode.HEAT:
-                    await call("set_hvac_mode", hvac_mode=HVACMode.HEAT)
-        except (HomeAssistantError, ValueError, KeyError) as err:
+                if change_mode and mode == HVACMode.HEAT:
+                    await call("set_hvac_mode", hvac_mode=mode)
+                self.applied[entity] = desired
+
+            if (override := item.get("override")) and not active_override(override, instant):
+                # Retain the restore data until the thermostat accepts the handover.
+                await self.save_item(entity, {key: value for key, value in item.items() if key != "override"})
+        except (HomeAssistantError, OSError, ValueError, KeyError) as err:
             if entity not in self.failed:
                 _LOGGER.warning("Could not apply the schedule to %s: %s", entity, err)
                 self.failed.add(entity)
             return False
 
-        self.applied[entity] = target
         self.failed.discard(entity)
         return True
 
     def snapshot(self, entity, user):
-        item = self.entities.get(entity, {"revision": 0, "schedule": None, "presets": []})
+        item = self.entities.get(entity, EMPTY_ENTITY)
         stored = item["schedule"]
+        override = active_override(item.get("override"), dt_util.utcnow())
 
         def display(stored_schedule):
             return _convert_schedule(stored_schedule["value"], stored_schedule["unit"], self.unit)
@@ -179,6 +225,12 @@ class Scheduler:
                 for preset in item["presets"]
             ],
             "can_edit": user.permissions.check_entity(entity, POLICY_CONTROL),
+            "override": {
+                "ends_at": override["ends_at"],
+                "temperature": round(TemperatureConverter.convert(
+                    override["temperature"], override["unit"], self.unit
+                ), 3),
+            } if override else None,
         }
 
     async def update(self, entity, msg, user, context):
@@ -187,51 +239,70 @@ class Scheduler:
                 raise ValueError("Climate Scheduler non è attivo.")
             if not user.permissions.check_entity(entity, POLICY_CONTROL):
                 raise ValueError("Controllo del termostato non autorizzato.")
-            state = self.hass.states.get(entity)
-            if not _available(state):
-                raise ValueError("Il termostato non è disponibile.")
-            modes = state.attributes.get("hvac_modes", [])
-            features = state.attributes.get("supported_features", 0)
-            if HVACMode.HEAT not in modes or not features & ClimateEntityFeature.TARGET_TEMPERATURE:
-                raise ValueError("Il termostato deve supportare il riscaldamento con temperatura impostabile.")
-
-            schedule = validate_schedule(
-                msg["schedule"], state.attributes["min_temp"], state.attributes["max_temp"]
-            )
-            if schedule["fallback"]["mode"] == "off" and HVACMode.OFF not in modes:
-                raise ValueError("Il termostato non supporta lo spegnimento. Scegli una temperatura fuori fascia.")
-            stored = {"value": schedule, "unit": self.unit}
-            previous = self.entities.get(entity, {"revision": 0, "schedule": None, "presets": []})
-            applying = msg["type"] == f"{DOMAIN}/apply"
-            if applying:
-                if msg["revision"] != previous["revision"]:
-                    raise ValueError("Programmazione modificata altrove. Chiudi e riapri la modifica.")
-                item = {**previous, "schedule": stored, "revision": previous["revision"] + 1}
+            action = msg["type"].split("/")[1]
+            previous = self.entities.get(entity, EMPTY_ENTITY)
+            override = previous.get("override")
+            now = dt_util.utcnow()
+            if action == "stop_manual":
+                if not active_override(override, now):
+                    return {"state": self.snapshot(entity, user), "pending": False}
+                if override["ends_at"] != msg["ends_at"]:
+                    raise ValueError("Il timer è cambiato. Riprova usando il timer corrente.")
+                item = {**previous, "override": {**override, "ends_at": epoch_ms(now)}}
             else:
-                name = msg["name"].strip()
-                if not 1 <= len(name) <= 60:
-                    raise ValueError("Il nome del preset deve avere da 1 a 60 caratteri.")
-                presets = previous["presets"]
-                if any(preset["name"].casefold() == name.casefold() for preset in presets):
-                    raise ValueError("Esiste già un preset con questo nome.")
-                item = {**previous, "presets": [*presets, {"name": name, **stored}]}
+                state = self.hass.states.get(entity)
+                if not _available(state):
+                    raise ValueError("Il termostato non è disponibile.")
+                attrs = state.attributes
+                modes = attrs.get("hvac_modes", [])
+                if HVACMode.HEAT not in modes or not attrs.get("supported_features", 0) & ClimateEntityFeature.TARGET_TEMPERATURE:
+                    raise ValueError("Il termostato deve supportare il riscaldamento con temperatura impostabile.")
+                if action == "start_manual":
+                    if active_override(override, now):
+                        raise ValueError("È già in corso un’accensione manuale.")
+                    item = {**previous, "override": {
+                        "ends_at": manual_deadline(now, msg["minutes"]),
+                        "temperature": validate_temperature(msg["temperature"], attrs["min_temp"], attrs["max_temp"]),
+                        "unit": self.unit,
+                        "previous": override["previous"] if override else {
+                            "mode": state.state,
+                            "temperature": attrs.get("temperature"),
+                            "unit": self.unit,
+                        },
+                    }}
+                else:
+                    plan = validate_schedule(msg["schedule"], attrs["min_temp"], attrs["max_temp"])
+                    if plan["fallback"]["mode"] == "off" and HVACMode.OFF not in modes:
+                        raise ValueError("Il termostato non supporta lo spegnimento. Scegli una temperatura fuori fascia.")
+                    item = self.update_schedule(previous, action, msg, {"value": plan, "unit": self.unit})
 
-            entities = {**self.entities, entity: item}
-            await self.hass.async_add_executor_job(_write, self.path, entities)
-            self.entities = entities
-            async_dispatcher_send(self.hass, f"{DOMAIN}:{entity}")
+            await self.save_item(entity, item)
+            if action in ("start_manual", "stop_manual"):
+                self.watch_expiry()
 
             pending = False
-            if applying:
-                if previous["schedule"] is None:
-                    self.watch_entities()
+            if action != "save_preset":
                 self.applied.pop(entity, None)
                 pending = not await self.reconcile(entity, dt_util.utcnow(), context)
             return {"state": self.snapshot(entity, user), "pending": pending}
 
+    @staticmethod
+    def update_schedule(previous, action, msg, stored):
+        if action == "apply":
+            if msg["revision"] != previous["revision"]:
+                raise ValueError("Programmazione modificata altrove. Chiudi e riapri la modifica.")
+            return {**previous, "schedule": stored, "revision": previous["revision"] + 1}
+        name = msg["name"].strip()
+        if not 1 <= len(name) <= 60:
+            raise ValueError("Il nome del preset deve avere da 1 a 60 caratteri.")
+        presets = previous["presets"]
+        if any(preset["name"].casefold() == name.casefold() for preset in presets):
+            raise ValueError("Esiste già un preset con questo nome.")
+        return {**previous, "presets": [*presets, {"name": name, **stored}]}
+
 
 async def async_setup(hass: HomeAssistant, _config: dict) -> bool:
-    for command in (watch, apply, save_preset):
+    for command in (watch, apply, save_preset, start_manual, stop_manual):
         websocket_api.async_register_command(hass, command)
     return True
 
@@ -321,6 +392,27 @@ async def save_preset(hass, connection, msg):
     await _update(hass, connection, msg)
 
 
+@websocket_api.websocket_command(
+    {
+        "type": f"{DOMAIN}/start_manual",
+        Required("entity_id"): cv.entity_id,
+        Required("minutes"): int,
+        Required("temperature"): lambda value: value,
+    }
+)
+@websocket_api.async_response
+async def start_manual(hass, connection, msg):
+    await _update(hass, connection, msg)
+
+
+@websocket_api.websocket_command(
+    {"type": f"{DOMAIN}/stop_manual", Required("entity_id"): cv.entity_id, Required("ends_at"): int}
+)
+@websocket_api.async_response
+async def stop_manual(hass, connection, msg):
+    await _update(hass, connection, msg)
+
+
 async def _update(hass, connection, msg):
     scheduler = _scheduler(hass, connection, msg)
     if scheduler is None:
@@ -335,7 +427,7 @@ async def _update(hass, connection, msg):
     except (OSError, HomeAssistantError):
         _LOGGER.exception("Could not store the Climate Scheduler data")
         connection.send_error(
-            msg["id"], "storage_error", "Impossibile salvare la programmazione su Home Assistant."
+            msg["id"], "storage_error", "Impossibile salvare la modifica su Home Assistant."
         )
     else:
         connection.send_result(msg["id"], result)

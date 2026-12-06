@@ -9,6 +9,7 @@ const icons = {
   flame: 'M12 22c4 0 7-3 7-7 0-3-2-5-4-7 .2 2-1 3-2 4 .5-4-.7-7-3-10 .2 3-1 5-3 7-1.6 1.6-2 3.6-2 6 0 4 3 7 7 7Z',
   pencil: 'm14 6 4 4M5 19l1-4L16.5 4.5a1.4 1.4 0 0 1 2 0L20 6a1.4 1.4 0 0 1 0 2L9 19Z',
   close: 'm6 6 12 12M18 6 6 18',
+  stop: 'M6 6h12v12H6z',
 };
 
 function icon(name) {
@@ -74,6 +75,12 @@ function defaultBandTemperature(unit) {
   return unit === "°F" ? 70 : 21;
 }
 
+function countdown(seconds) {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  return [hours, minutes, seconds % 60].map((value) => String(value).padStart(2, "0")).join(":");
+}
+
 function makeGrid() {
   const periodButtons = [];
   const periods = [];
@@ -108,6 +115,18 @@ function stepper(key, label, unit) {
   </div>`;
 }
 
+function manualField(key, label, unit) {
+  return `<div class="manual-field">
+    <label for="manual-${key}">${label}</label>
+    <div class="stepper">
+      <button type="button" data-manual-step="-1" aria-label="Diminuisci ${label.toLowerCase()}">−</button>
+      <div class="temperature"><input id="manual-${key}" type="number" inputmode="decimal" required>
+        <span id="manual-${key}-unit">${unit}</span></div>
+      <button type="button" data-manual-step="1" aria-label="Aumenta ${label.toLowerCase()}">+</button>
+    </div>
+  </div>`;
+}
+
 class ClimateSchedulerCard extends HTMLElement {
   static getConfigElement() {
     return document.createElement(`${CARD}-editor`);
@@ -125,7 +144,15 @@ class ClimateSchedulerCard extends HTMLElement {
         <header class="card-header">
           <span class="clock">${icon("clock")}</span>
           <div class="title"><h2 id="card-title">${DEFAULT_TITLE}</h2><p id="entity"></p></div>
-          <button class="icon" id="edit" aria-label="Modifica programmazione" disabled>${icon("pencil")}</button>
+          <div class="card-controls">
+            <div id="manual-pill" aria-label="Accensione manuale in corso" role="group" hidden>
+              ${icon("flame")} <span id="manual-countdown" role="timer"></span>
+              <span aria-hidden="true">∙</span> <span id="manual-target"></span>
+            </div>
+            <button class="icon flame-button" id="manual-open" aria-label="Accensione manuale" disabled>${icon("flame")}</button>
+            <button class="icon" id="manual-stop" aria-label="Interrompi accensione manuale" hidden>${icon("stop")}</button>
+            <button class="icon" id="edit" aria-label="Modifica programmazione" disabled>${icon("pencil")}</button>
+          </div>
         </header>
         <div id="summary" class="summary" aria-live="polite"></div>
         <div id="notice" class="notice" role="status" hidden></div>
@@ -169,9 +196,24 @@ class ClimateSchedulerCard extends HTMLElement {
             <button id="apply" class="primary">Applica</button>
           </div>
         </footer>
+      </dialog>
+      <dialog class="manual-dialog" id="manual-dialog" aria-labelledby="manual-title">
+        <header class="dialog-header">
+          <div><h2 id="manual-title">Accensione manuale</h2><p id="manual-entity"></p></div>
+          <button class="icon" id="manual-close" aria-label="Chiudi" autofocus>${icon("close")}</button>
+        </header>
+        <form id="manual-form">
+          <div class="dialog-scroll manual-fields">
+            ${manualField("temperature", "Temperatura obiettivo", "°C")}
+            ${manualField("duration", "Durata", "h")}
+          </div>
+          <div id="manual-message" class="notice" role="status" hidden></div>
+          <footer class="dialog-footer manual-footer"><button id="manual-submit" class="primary">Avvia</button></footer>
+        </form>
       </dialog>`;
 
     this.dialog = this.$("dialog");
+    this.manualDialog = this.$("#manual-dialog");
     this.slotButtons = this.all("[data-slot]");
     this.hourButtons = this.all("[data-hour]");
     this.$("#edit").addEventListener("click", () => this.openEditor());
@@ -190,6 +232,23 @@ class ClimateSchedulerCard extends HTMLElement {
     });
     this.dialog.addEventListener("click", (event) => this.editorClick(event));
     this.dialog.addEventListener("change", (event) => this.editorChange(event));
+    this.$("#manual-open").addEventListener("click", () => this.openManual());
+    this.$("#manual-stop").addEventListener("click", () => this.changeManual("stop_manual"));
+    this.$("#manual-close").addEventListener("click", () => this.manualDialog.close());
+    this.manualDialog.addEventListener("cancel", (event) => {
+      if (this.manualBusy) event.preventDefault();
+    });
+    this.$("#manual-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      this.changeManual("start_manual");
+    });
+    this.manualDialog.addEventListener("click", (event) => {
+      const step = event.target.closest("[data-manual-step]");
+      if (!step) return;
+      const input = step.parentElement.querySelector("input");
+      if (step.dataset.manualStep === "1") input.stepUp();
+      else input.stepDown();
+    });
   }
 
   $(selector) {
@@ -216,6 +275,7 @@ class ClimateSchedulerCard extends HTMLElement {
       return;
     }
     this.closeEditor(true);
+    this.manualDialog.close();
     this.stopWatch();
     this.entity = config.entity;
     this.climate = this.hassState?.states[this.entity];
@@ -261,6 +321,7 @@ class ClimateSchedulerCard extends HTMLElement {
     this.clockTimer = undefined;
     this.stopWatch();
     this.closeEditor(true);
+    this.manualDialog.close();
   }
 
   async startWatch() {
@@ -289,6 +350,7 @@ class ClimateSchedulerCard extends HTMLElement {
   receive(snapshot) {
     this.snapshot = snapshot;
     this.renderCard();
+    if (this.isConnected && this.hassState) this.refreshCurrentSlot();
     if (this.dialog.open) {
       this.drawPresets();
       this.updateActions();
@@ -303,10 +365,21 @@ class ClimateSchedulerCard extends HTMLElement {
     return this.climate?.attributes.friendly_name ?? this.entity ?? "";
   }
 
+  get temperatureLimits() {
+    const attributes = this.climate.attributes;
+    const fahrenheit = this.unit === "°F";
+    return {
+      min: attributes.min_temp ?? (fahrenheit ? 45 : 7),
+      max: attributes.max_temp ?? (fahrenheit ? 95 : 35),
+      step: attributes.target_temp_step > 0 ? attributes.target_temp_step : fahrenheit ? 1 : 0.5,
+    };
+  }
+
   renderCard() {
     this.$("#card-title").textContent = this.config?.title?.trim() || DEFAULT_TITLE;
     this.$("#entity").textContent = this.entityName;
     this.$("#edit").disabled = !this.snapshot?.can_edit || !this.available || this.hassState?.connected === false;
+    this.updateManualStatus();
 
     const summary = this.$("#summary");
     if (this.watchError) {
@@ -331,7 +404,7 @@ class ClimateSchedulerCard extends HTMLElement {
     } else {
       const displayTemp = (value) => `${numberFormat.format(value)} ${this.unit}`;
       const bands = schedule.bands.map(({ start, end, temperature }) => {
-        const flame = start <= this.currentSlot && this.currentSlot < end
+        const flame = !this.manualActive && start <= this.currentSlot && this.currentSlot < end
           ? `<span class="active-flame" role="img" aria-label="Fascia in corso">${icon("flame")}</span>`
           : "";
         return `<div><dt>${range(start, end)}${flame}</dt><dd>${displayTemp(temperature)}</dd></div>`;
@@ -351,11 +424,7 @@ class ClimateSchedulerCard extends HTMLElement {
     if (!this.snapshot?.can_edit || !this.available || this.dialog.open) return;
     const attributes = this.climate.attributes;
     const fahrenheit = this.unit === "°F";
-    this.limits = {
-      min: attributes.min_temp ?? (fahrenheit ? 45 : 7),
-      max: attributes.max_temp ?? (fahrenheit ? 95 : 35),
-      step: attributes.target_temp_step > 0 ? attributes.target_temp_step : fahrenheit ? 1 : 0.5,
-    };
+    this.limits = this.temperatureLimits;
     this.defaultTemperature = normalizeTemperature(
       this.config.default_temperature ?? defaultBandTemperature(this.unit), this.limits,
     );
@@ -390,14 +459,94 @@ class ClimateSchedulerCard extends HTMLElement {
     clearTimeout(this.clockTimer);
     const now = new Date();
     const slot = currentSlotAt(now, this.hassState.config.time_zone);
-    if (slot !== this.currentSlot) {
+    const slotChanged = slot !== this.currentSlot;
+    const wasManual = this.manualActive;
+    this.updateManualStatus(now.getTime());
+    if (slotChanged) {
       this.slotButtons[this.currentSlot]?.removeAttribute("aria-current");
       this.slotButtons[slot].setAttribute("aria-current", "time");
       this.currentSlot = slot;
-      if (this.snapshot?.schedule) this.renderCard();
     }
-    this.clockTimer = setTimeout(() => this.refreshCurrentSlot(), 60_000 - now.getTime() % 60_000);
+    if ((slotChanged || wasManual !== this.manualActive) && this.snapshot?.schedule) this.renderCard();
+    const delay = this.manualActive
+      ? (this.snapshot.override.ends_at - now.getTime()) % 1000 || 1000
+      : 60_000 - now.getTime() % 60_000;
+    this.clockTimer = setTimeout(() => this.refreshCurrentSlot(), delay);
     return slot;
+  }
+
+  updateManualStatus(now = Date.now()) {
+    const manual = this.snapshot?.override;
+    const remaining = manual ? Math.ceil((manual.ends_at - now) / 1000) : 0;
+    this.manualActive = remaining > 0;
+    const allowed = this.snapshot?.can_edit && this.hassState?.connected !== false && !this.manualBusy;
+    this.$("#manual-pill").hidden = !this.manualActive;
+    this.$("#manual-open").hidden = this.manualActive;
+    this.$("#manual-open").disabled = !allowed || !this.available;
+    this.$("#manual-stop").hidden = !this.manualActive;
+    this.$("#manual-stop").disabled = !allowed;
+    this.$("#manual-submit").disabled = !allowed || !this.available || this.manualActive;
+    this.$("#manual-close").disabled = Boolean(this.manualBusy);
+    if (this.manualActive) {
+      this.$("#manual-countdown").textContent = countdown(remaining);
+      this.$("#manual-target").textContent = `${numberFormat.format(manual.temperature)} ${this.unit}`;
+    }
+  }
+
+  openManual() {
+    if (this.$("#manual-open").disabled || this.manualActive) return;
+    const limits = this.temperatureLimits;
+    const temperature = this.$("#manual-temperature");
+    temperature.min = limits.min;
+    temperature.max = limits.max;
+    temperature.step = limits.step;
+    temperature.value = normalizeTemperature(defaultBandTemperature(this.unit), limits);
+    this.$("#manual-temperature-unit").textContent = this.unit;
+    const duration = this.$("#manual-duration");
+    duration.min = 0.25;
+    duration.step = 0.25;
+    duration.value = 1.5;
+    this.$("#manual-entity").textContent = this.entityName;
+    this.setNotice("#manual-message", "");
+    this.manualDialog.showModal();
+  }
+
+  async changeManual(action) {
+    const starting = action === "start_manual";
+    if (this.$(starting ? "#manual-submit" : "#manual-stop").disabled) return;
+    if (starting ? !this.manualDialog.open : !this.manualActive) return;
+    const entity = this.entity;
+    const fields = this.$(".manual-fields");
+    this.manualBusy = true;
+    this.updateManualStatus();
+    this.setNotice(starting ? "#manual-message" : "#notice", "");
+    fields.inert = true;
+    try {
+      const response = await this.hassState.callWS({
+        type: `${DOMAIN}/${action}`,
+        entity_id: entity,
+        ...(starting ? {
+          temperature: this.$("#manual-temperature").valueAsNumber,
+          minutes: Math.round(this.$("#manual-duration").valueAsNumber * 60),
+        } : { ends_at: this.snapshot.override.ends_at }),
+      });
+      if (entity !== this.entity || !this.isConnected) return;
+      this.receive(response.state);
+      if (starting) this.manualDialog.close();
+      this.setNotice("#notice", response.pending
+        ? "Home Assistant riproverà a comandare il termostato." : "");
+    } catch (error) {
+      if (entity === this.entity) {
+        this.setNotice(starting ? "#manual-message" : "#notice", error.message || "Comando non riuscito.");
+      }
+    } finally {
+      fields.inert = false;
+      this.manualBusy = false;
+      this.updateManualStatus();
+      if (entity === this.entity && this.isConnected && !this.manualDialog.open) {
+        this.$(this.manualActive ? "#manual-stop" : "#manual-open").focus();
+      }
+    }
   }
 
   loadDraft(schedule) {
@@ -701,8 +850,17 @@ const STYLES = `
   .quiet { border-color: transparent; color: var(--accent-text); }
   .icon { width: 44px; flex: 0 0 44px; display: grid; place-items: center; padding: 0; border: 0; background: var(--quiet); }
   .card-header, .dialog-header, .grid-heading, .band-row, .fallback-row { display: flex; align-items: center; }
-  .card-header { padding: 16px 16px 12px; gap: 11px; }
-  .title { flex: 1; min-width: 0; }
+  .card-header { padding: 16px 16px 12px; gap: 11px; flex-wrap: wrap; }
+  .title { flex: 1 1 110px; min-width: 0; overflow-wrap: anywhere; }
+  .card-controls { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+  #manual-pill {
+    display: flex; align-items: center; gap: 5px; padding: 6px 9px; border-radius: 999px;
+    background: #a64b09; color: white; font-size: 13px; font-weight: 650;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .flame-button { color: #d87b24; }
+  .flame-button svg, #manual-pill svg { fill: currentColor; stroke: none; }
+  #manual-pill svg { width: 15px; height: 15px; }
   .title p, .dialog-header p { margin-top: 4px; }
   .clock { flex: 0 0 38px; height: 38px; display: grid; place-items: center; border-radius: 9px; background: var(--active-soft); }
   .summary { padding: 0 16px 10px; font-size: 14px; }
@@ -768,6 +926,12 @@ const STYLES = `
   .dialog-footer { display: flex; justify-content: space-between; padding: 10px 20px; border-top: 1px solid var(--line); gap: 10px; }
   .presets, .actions { display: flex; gap: 8px; }
   .actions .primary { min-width: 100px; }
+  .manual-dialog { inline-size: min(390px, calc(100vw - 24px)); }
+  #manual-form { display: flex; flex-direction: column; min-height: 0; }
+  .manual-fields { display: grid; gap: 12px; }
+  .manual-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .manual-footer { align-items: flex-end; justify-content: flex-end; }
+  .manual-footer button { min-width: 100px; }
   select { padding: 0 8px; max-width: 192px; }
   @media (max-width: 760px) {
     dialog { inline-size: min(460px, 100vw); max-block-size: calc(100dvh - 12px); }
