@@ -301,7 +301,8 @@ class ClimateSchedulerCard extends HTMLElement {
       this.refreshCurrentSlot();
     }
 
-    const statusChanged = previousState?.state !== this.climate?.state;
+    const statusChanged = previousState?.state !== this.climate?.state
+      || previousState?.attributes.hvac_action !== this.climate?.attributes.hvac_action;
     const nameChanged = previousState?.attributes.friendly_name !== this.climate?.attributes.friendly_name;
     if (statusChanged || nameChanged || previousUnit !== this.unit || wasConnected !== hass.connected) {
       this.renderCard();
@@ -403,11 +404,14 @@ class ClimateSchedulerCard extends HTMLElement {
         : "Nessuna programmazione attiva.";
     } else {
       const displayTemp = (value) => `${numberFormat.format(value)} ${this.unit}`;
+      const activeIndicator = this.climate?.attributes.hvac_action === "heating"
+        ? `<span class="active-flame" role="img" aria-label="Fascia in corso, riscaldamento attivo">${icon("flame")}</span>`
+        : '<span class="active-dot" role="img" aria-label="Fascia in corso"></span>';
       const bands = schedule.bands.map(({ start, end, temperature }) => {
-        const flame = !this.manualActive && start <= this.currentSlot && this.currentSlot < end
-          ? `<span class="active-flame" role="img" aria-label="Fascia in corso">${icon("flame")}</span>`
+        const indicator = !this.manualActive && start <= this.currentSlot && this.currentSlot < end
+          ? activeIndicator
           : "";
-        return `<div><dt>${range(start, end)}${flame}</dt><dd>${displayTemp(temperature)}</dd></div>`;
+        return `<div><dt>${range(start, end)}${indicator}</dt><dd>${displayTemp(temperature)}</dd></div>`;
       });
       const fallback = schedule.fallback.mode === "off" ? "Spento" : displayTemp(schedule.fallback.temperature);
       summary.innerHTML = `<dl>${bands.join("")}<div><dt>Nelle altre fasce</dt><dd>${fallback}</dd></div></dl>`;
@@ -873,6 +877,10 @@ const STYLES = `
   .summary dd { font-weight: 650; white-space: nowrap; }
   .active-flame { flex: 0 0 auto; color: #d87b24; }
   .active-flame svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+  .active-dot {
+    flex: 0 0 9px; height: 9px; border-radius: 50%; background: #fff;
+    border: 1px solid var(--secondary-text-color, #516675);
+  }
   .notice { padding: 9px 16px; background: var(--active-soft); line-height: 1.4; font-size: 13px; }
   dialog {
     color: inherit; background: var(--surface); padding: 0; border: 0; border-radius: 16px;

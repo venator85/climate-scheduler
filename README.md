@@ -24,7 +24,7 @@ default_temperature: 21
 
 ## Uso della card
 
-- **Riepilogo.** Una fiammella arancione piena indica la fascia programmata in corso e si aggiorna automaticamente. La riga **Nelle altre fasce** è sempre senza icona.
+- **Riepilogo.** La fascia programmata in corso mostra una fiammella arancione quando il termostato segnala che sta riscaldando e un pallino bianco negli altri stati. L’indicatore si aggiorna quando cambia lo stato del termostato. La riga **Nelle altre fasce** è sempre senza icona.
 - **Programmazione.** Apri la matita per selezionare o togliere quarti d’ora. Tocca l’etichetta dell’ora per selezionare o deselezionare tutti e quattro i quarti. Su smartphone la griglia è divisa in blocchi da sei ore. Il **bordo arancione tratteggiato** indica il quarto d’ora corrente nel fuso di Home Assistant.
 - **Temperature e preset.** Imposta la temperatura di ciascuna fascia e scegli se spegnere il riscaldamento o mantenere una temperatura nelle altre fasce. **Salva come preset** memorizza la bozza. **Carica preset** sostituisce la bozza. **Applica** attiva la programmazione.
 - **Accensione manuale.** Premi la fiammella a sinistra della matita, scegli la temperatura obiettivo e la durata, poi premi **Avvia**. I valori iniziali sono **21 °C** e **1 h e 30 min**. La durata si può regolare a intervalli di 15 minuti. La pill arancione mostra il conto alla rovescia e la temperatura. Il tasto **Stop** conclude l’accensione in anticipo.
