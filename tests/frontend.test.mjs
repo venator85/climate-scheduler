@@ -3,7 +3,7 @@ import test from "node:test";
 
 globalThis.HTMLElement = class {};
 globalThis.customElements = { get: () => true };
-const { bandsFromSlots, slotsFromBands, toggleSlots, normalizeTemperature, currentSlotAt } =
+const { bandsFromSlots, slotsFromBands, boundariesFromBands, placeBand, toggleSlots, normalizeTemperature, currentSlotAt } =
   await import("../frontend/climate-scheduler.js");
 
 test("removing a quarter splits a band and preserves each temperature", () => {
@@ -39,6 +39,34 @@ test("temperature uses the thermostat's bounds and step", () => {
   assert.equal(normalizeTemperature(21.3, limits), 21.5);
   assert.equal(normalizeTemperature(40, limits), 30);
   assert.equal(normalizeTemperature(2, limits), 7);
+});
+
+test("adjacent intervals at the same temperature stay separate when reopened and edited", () => {
+  const first = { start: 40, end: 48, temperature: 21 };
+  const second = { start: 48, end: 56, temperature: 21 };
+  const slots = slotsFromBands([first]);
+  const boundaries = boundariesFromBands([first]);
+  placeBand(slots, boundaries, second.start, second.end, second.temperature);
+  const saved = JSON.parse(JSON.stringify(bandsFromSlots(slots, boundaries)));
+  assert.deepEqual(saved, [first, second]);
+
+  const reopened = slotsFromBands(saved);
+  const savedBoundaries = boundariesFromBands(saved);
+  assert.deepEqual(bandsFromSlots(reopened, savedBoundaries), [first, second]);
+
+  placeBand(reopened, savedBoundaries, first.start, first.end, 17);
+  assert.deepEqual(bandsFromSlots(reopened, savedBoundaries), [{ ...first, temperature: 17 }, second]);
+});
+
+test("an interval replaces only the selected quarters and can finish at midnight", () => {
+  const existing = [{ start: 84, end: 93, temperature: 22 }, { start: 93, end: 96, temperature: 22 }];
+  const slots = slotsFromBands(existing);
+  const boundaries = boundariesFromBands(existing);
+  placeBand(slots, boundaries, 88, 96, 22);
+  assert.deepEqual(bandsFromSlots(slots, boundaries), [
+    { start: 84, end: 88, temperature: 22 },
+    { start: 88, end: 96, temperature: 22 },
+  ]);
 });
 
 test("the current slot follows Home Assistant local time at boundaries and during DST", () => {

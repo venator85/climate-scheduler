@@ -36,12 +36,12 @@ function currentSlotAt(instant, timeZone) {
   return hour * 4 + Math.floor(minute / 15);
 }
 
-function bandsFromSlots(slots) {
+function bandsFromSlots(slots, boundaries = new Set()) {
   const bands = [];
   for (let start = 0; start < slots.length;) {
     const temperature = slots[start];
     let end = start + 1;
-    while (end < slots.length && slots[end] === temperature) end++;
+    while (end < slots.length && slots[end] === temperature && !boundaries.has(end)) end++;
     if (temperature !== null) bands.push({ start, end, temperature });
     start = end;
   }
@@ -52,6 +52,20 @@ function slotsFromBands(bands) {
   const slots = Array(SLOT_COUNT).fill(null);
   for (const { start, end, temperature } of bands) slots.fill(temperature, start, end);
   return slots;
+}
+
+function boundariesFromBands(bands) {
+  return new Set(bands.filter(({ start }, index) => bands[index - 1]?.end === start)
+    .map(({ start }) => start));
+}
+
+function placeBand(slots, boundaries, start, end, temperature) {
+  for (const boundary of boundaries) {
+    if (start < boundary && boundary < end) boundaries.delete(boundary);
+  }
+  slots.fill(temperature, start, end);
+  if (start > 0 && slots[start - 1] !== null) boundaries.add(start);
+  if (end < slots.length && slots[end] !== null) boundaries.add(end);
 }
 
 function toggleSlots(slots, start, length, defaultTemperature) {
@@ -164,7 +178,14 @@ class ClimateSchedulerCard extends HTMLElement {
         </header>
         <div class="dialog-scroll">
           <section aria-labelledby="grid-label">
-            <div class="grid-heading"><h3 id="grid-label">Fasce orarie</h3><span>Ogni quadratino vale 15 min</span></div>
+            <div class="grid-heading">
+              <h3 id="grid-label">Fasce orarie</h3>
+              <button id="interval-mode" aria-pressed="false">Modalità intervallo</button>
+            </div>
+            <div class="interval-prompt">
+              <p id="interval-hint" role="status">Ogni quadratino vale 15 min</p>
+              <button id="interval-midnight" aria-label="Termina alle 24:00" hidden>24:00</button>
+            </div>
             ${makeGrid()}
           </section>
           <div class="settings">
@@ -445,6 +466,7 @@ class ClimateSchedulerCard extends HTMLElement {
     this.hidePresetForm();
     this.setNotice("#notice", "");
     this.setNotice("#message", "");
+    this.intervalMode = false;
     this.loadDraft(draft);
     this.drawPresets();
 
@@ -555,7 +577,11 @@ class ClimateSchedulerCard extends HTMLElement {
 
   loadDraft(schedule) {
     this.slots = slotsFromBands(schedule.bands);
+    this.bandBoundaries = boundariesFromBands(schedule.bands);
+    this.intervalStart = null;
+    this.highlightedBand = null;
     this.fallback = { ...schedule.fallback };
+    this.drawIntervalControls();
     this.drawGrid();
     this.drawBands();
     this.drawFallback();
@@ -571,21 +597,62 @@ class ClimateSchedulerCard extends HTMLElement {
   }
 
   drawGrid() {
+    const bands = bandsFromSlots(this.slots, this.bandBoundaries);
+    const starts = new Set(bands.map(({ start }) => start));
+    const ends = new Set(bands.map(({ end }) => end - 1));
     for (const button of this.slotButtons) {
-      button.setAttribute("aria-pressed", this.slots[Number(button.dataset.slot)] !== null);
+      const slot = Number(button.dataset.slot);
+      button.setAttribute("aria-pressed", this.slots[slot] !== null);
+      button.toggleAttribute("data-band-start", starts.has(slot));
+      button.toggleAttribute("data-band-end", ends.has(slot));
+      button.toggleAttribute("data-interval-start", this.intervalStart === slot);
     }
     for (const button of this.hourButtons) {
       const start = Number(button.dataset.hour);
       const active = this.slots.slice(start, start + 4).filter((value) => value !== null).length;
       button.setAttribute("aria-pressed", active === 4 ? "true" : active ? "mixed" : "false");
+      button.setAttribute("aria-label", this.intervalMode ? `Usa le ${time(start)} come confine`
+        : `Seleziona o deseleziona l’ora delle ${time(start)}`);
     }
   }
 
+  drawIntervalControls(message) {
+    const choosingEnd = this.intervalStart !== null;
+    this.$("#interval-mode").setAttribute("aria-pressed", this.intervalMode);
+    this.$("#interval-midnight").hidden = !choosingEnd;
+    this.$("#interval-hint").textContent = message ?? (this.intervalMode
+      ? choosingEnd ? `Inizio ${time(this.intervalStart)}. Tocca l’ultimo quarto d’ora da includere.`
+        : "Tocca il primo quarto d’ora da includere."
+      : "Ogni quadratino vale 15 min");
+  }
+
+  pickIntervalBoundary(slot, end = slot) {
+    const start = this.intervalStart;
+    if (start === null) {
+      this.intervalStart = slot;
+      this.drawIntervalControls();
+      this.drawGrid();
+      return;
+    }
+    if (end <= start) {
+      this.drawIntervalControls(`Tocca il quarto delle ${time(start)} o uno successivo.`);
+      return;
+    }
+    placeBand(this.slots, this.bandBoundaries, start, end, this.defaultTemperature);
+    this.intervalMode = false;
+    this.intervalStart = null;
+    this.highlightedBand = start;
+    this.drawIntervalControls(`Fascia ${range(start, end)} aggiunta.`);
+    this.drawGrid();
+    this.drawBands();
+    this.$(".band-row[data-highlighted]").scrollIntoView({ block: "nearest" });
+  }
+
   drawBands() {
-    const bands = bandsFromSlots(this.slots);
+    const bands = bandsFromSlots(this.slots, this.bandBoundaries);
     this.$("#bands").innerHTML = bands.length ? bands.map(({ start, end }) => {
       const hours = range(start, end);
-      return `<div class="band-row"><span>${hours}</span>${stepper(start, `dalle ${time(start)} alle ${time(end)}`, this.unit)}</div>`;
+      return `<div class="band-row"${start === this.highlightedBand ? " data-highlighted" : ""}><span>${hours}</span>${stepper(start, `dalle ${time(start)} alle ${time(end)}`, this.unit)}</div>`;
     }).join("") : '<p class="muted">Nessuna fascia selezionata.</p>';
     for (const band of bands) this.drawStepper(band.start, band.temperature);
   }
@@ -630,15 +697,31 @@ class ClimateSchedulerCard extends HTMLElement {
     const button = event.target.closest("button");
     if (!button || this.busy) return;
     const { slot, hour, period, adjust, key } = button.dataset;
-    if (period !== undefined) {
+    if (button.id === "interval-mode") {
+      this.intervalMode = !this.intervalMode;
+      this.intervalStart = null;
+      this.drawIntervalControls();
+      this.drawGrid();
+    } else if (button.id === "interval-midnight") {
+      this.pickIntervalBoundary(SLOT_COUNT);
+    } else if (period !== undefined) {
       this.selectPeriod(Number(period));
     } else if (slot !== undefined || hour !== undefined) {
-      toggleSlots(this.slots, Number(slot ?? hour), slot === undefined ? 4 : 1, this.defaultTemperature);
+      const start = Number(slot ?? hour);
+      if (this.intervalMode) {
+        this.pickIntervalBoundary(start, slot === undefined ? start : start + 1);
+        return;
+      }
+      toggleSlots(this.slots, start, slot === undefined ? 4 : 1, this.defaultTemperature);
+      for (const boundary of this.bandBoundaries) {
+        if (this.slots[boundary - 1] === null && this.slots[boundary] === null) this.bandBoundaries.delete(boundary);
+      }
+      this.highlightedBand = null;
       this.drawGrid();
       this.drawBands();
     } else if (adjust !== undefined) {
       const value = key === "fallback" ? this.fallback.temperature : this.slots[Number(key)];
-      this.setTemperature(key, value + Number(adjust) * this.limits.step, adjust);
+      this.setTemperature(key, value + Number(adjust) * this.limits.step);
     }
   }
 
@@ -654,11 +737,11 @@ class ClimateSchedulerCard extends HTMLElement {
       this.hidePresetForm();
       this.setNotice("#message", "");
     } else if (input.dataset.temperature !== undefined) {
-      this.setTemperature(input.dataset.temperature, input.valueAsNumber, null, input);
+      this.setTemperature(input.dataset.temperature, input.valueAsNumber, input);
     }
   }
 
-  setTemperature(key, value, adjust, input) {
+  setTemperature(key, value, input) {
     if (!Number.isFinite(value)) {
       if (input) input.value = key === "fallback" ? this.fallback.temperature : this.slots[Number(key)];
       return;
@@ -670,22 +753,10 @@ class ClimateSchedulerCard extends HTMLElement {
       return;
     }
     const slot = Number(key);
-    const oldBand = bandsFromSlots(this.slots).find(({ start }) => start === slot);
-    if (!oldBand) return;
-    this.slots.fill(temperature, oldBand.start, oldBand.end);
-    const bands = bandsFromSlots(this.slots);
-    if (bands.length === this.$("#bands").children.length) {
-      this.drawStepper(slot, temperature);
-      return;
-    }
-    const wasFocused = this.shadowRoot.activeElement === input || this.shadowRoot.activeElement?.dataset.key === key;
-    this.drawBands();
-    if (wasFocused) {
-      const band = bands.find(({ start, end }) => start <= slot && slot < end);
-      const field = this.$(`[data-temperature="${band.start}"]`);
-      const button = adjust && this.$(`[data-key="${band.start}"][data-adjust="${adjust}"]`);
-      (button && !button.disabled ? button : field).focus();
-    }
+    const band = bandsFromSlots(this.slots, this.bandBoundaries).find(({ start }) => start === slot);
+    if (!band) return;
+    placeBand(this.slots, this.bandBoundaries, band.start, band.end, temperature);
+    this.drawStepper(slot, temperature);
   }
 
   showPresetForm() {
@@ -718,7 +789,7 @@ class ClimateSchedulerCard extends HTMLElement {
       const response = await this.hassState.callWS({
         type: `${DOMAIN}/${action}`,
         entity_id: entity,
-        schedule: { bands: bandsFromSlots(this.slots), fallback: this.fallback },
+        schedule: { bands: bandsFromSlots(this.slots, this.bandBoundaries), fallback: this.fallback },
         ...(action === "apply"
           ? { revision: this.draftRevision }
           : { name: this.$("#preset-name").value }),
@@ -841,7 +912,7 @@ const STYLES = `
   h2, h3, p, dl, dd { margin: 0; }
   h2 { font-size: 19px; line-height: 1.2; font-weight: 650; }
   h3, legend { font-weight: 650; font-size: 15px; }
-  p, .muted, .grid-heading span { color: var(--muted); font-size: 13px; }
+  p, .muted { color: var(--muted); font-size: 13px; }
   button, select, input { font: inherit; color: inherit; }
   button, select { cursor: pointer; }
   button, select, .stepper, #preset-name {
@@ -892,6 +963,8 @@ const STYLES = `
   .dialog-header { justify-content: space-between; gap: 8px; padding: 15px 20px; border-bottom: 1px solid var(--line); }
   .dialog-scroll { overflow: auto; overscroll-behavior: contain; padding: 16px 20px; }
   .grid-heading { justify-content: space-between; gap: 4px 12px; margin-bottom: 6px; flex-wrap: wrap; }
+  #interval-mode[aria-pressed="true"] { background: var(--selection); border-color: var(--selection); color: white; }
+  .interval-prompt { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
   .periods { display: none; }
   .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px 14px; }
   .period { display: contents; }
@@ -907,6 +980,12 @@ const STYLES = `
   .slot[aria-current="time"]::before {
     border: 2px dashed #d87b24;
   }
+  .slot[data-band-start] { --band-start-shadow: -2px 0 0 var(--primary-text-color, #182b36); }
+  .slot[data-band-end] { --band-end-shadow: 2px 0 0 var(--primary-text-color, #182b36); }
+  .slot:is([data-band-start], [data-band-end])::before {
+    box-shadow: var(--band-start-shadow, 0 0 transparent), var(--band-end-shadow, 0 0 transparent);
+  }
+  .slot[data-interval-start]::before { outline: 2px solid #d87b24; }
   .slot span { position: relative; font-variant-numeric: tabular-nums; }
   .slot[aria-pressed="true"] span { color: white; }
   .slot[aria-pressed="true"]::after {
@@ -919,6 +998,7 @@ const STYLES = `
   fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   .band-row, .fallback-row { justify-content: space-between; gap: 8px; margin-top: 4px; }
   .band-row > span { font-variant-numeric: tabular-nums; }
+  .band-row[data-highlighted] { background: var(--active-soft); border-radius: 8px; padding-inline-start: 8px; }
   .radio { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
   .radio input { accent-color: var(--selection); width: 18px; height: 18px; margin: 0; }
   .stepper { display: grid; grid-template-columns: 44px 62px 44px; align-items: stretch; overflow: hidden; }
@@ -945,7 +1025,6 @@ const STYLES = `
     dialog { inline-size: min(460px, 100vw); max-block-size: calc(100dvh - 12px); }
     .dialog-header, .dialog-scroll, .dialog-footer { padding-inline: 16px; }
     .grid { grid-template-columns: repeat(2, minmax(176px, 1fr)); gap: 3px 6px; margin-inline: -8px; }
-    .grid-heading { align-items: start; flex-direction: column; }
     .periods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 12px 0 4px; background: var(--quiet); border-radius: 9px; gap: 2px; }
     .periods button { border-color: transparent; background: none; padding: 0 3px; font-size: 13px; }
     .periods button[aria-pressed="true"] { border-color: var(--primary-color, #1689b5); background: var(--surface); font-weight: 700; }
@@ -978,4 +1057,4 @@ if (!customElements.get(CARD)) {
   });
 }
 
-export { bandsFromSlots, slotsFromBands, toggleSlots, normalizeTemperature, currentSlotAt };
+export { bandsFromSlots, slotsFromBands, boundariesFromBands, placeBand, toggleSlots, normalizeTemperature, currentSlotAt };
