@@ -2,12 +2,24 @@
 
 A Lovelace card and Home Assistant integration for daily heating schedules. Use the card to set heating times in 15-minute increments, adjust temperatures, and manage presets. When you select **Apply**, the integration runs the schedule on the server. Your thermostat must support heating with a target temperature. The **Turn off** option requires the thermostat to support `off` mode.
 
-## First installation
+## Install with HACS
 
-1. From a checkout of this repository, run `./scripts/install.sh /path/to/config`, using the directory that contains `configuration.yaml`. You can use the Samba share on Home Assistant OS or the host directory mounted at `/config` on Home Assistant Container. The script requires Node.js (22 or later recommended) and rsync. To prepare the files on your development machine, run `./scripts/install.sh` without arguments and copy the contents of `dist/` into your Home Assistant configuration directory. The destination machine only needs the copied files.
-2. Restart Home Assistant. Go to **Settings → Devices & services → Add integration**, search for **Climate Scheduler**, and enable it.
-3. Go to **Settings → Dashboards → ⋮ → Resources** and add `/local/climate-scheduler.js?v=1` as a **JavaScript Module**. Reload the dashboard.
-4. Edit the dashboard, choose **Add card → Climate Scheduler**, and select the `climate` entity. The card displays **No active schedule** until you select **Apply** for the first time.
+1. In HACS, open **⋮ → Custom repositories**. Add `https://github.com/venator85/climate-scheduler` with the **Integration** type. [HACS custom repository guide](https://www.hacs.xyz/docs/faq/custom_repositories/)
+2. Open **Climate Scheduler** in HACS, select **Download**, and restart Home Assistant. HACS installs the integration and its bundled card together.
+3. Go to **Settings → Devices & services → Add integration**, search for **Climate Scheduler**, and enable it. If the integration is already configured, keep the existing entry.
+4. Reload the dashboard in your browser or the Companion App. The integration loads the card automatically. To create a card, edit the dashboard, choose **Add card → Climate Scheduler**, and select the `climate` entity. The card displays **No active schedule** until you select **Apply** for the first time.
+
+### Switch from a manual installation
+
+Follow the HACS installation steps using the existing integration entry and dashboard cards. Then remove the old `/local/climate-scheduler.js` entry (including any `?v=` suffix) from **Settings → Dashboards → ⋮ → Resources**, or from your YAML dashboard resources if you manage them there. Reload the dashboard. The integration continues to read the schedules, presets, and manual timers from `climate_scheduler.json`.
+
+### Update with HACS
+
+Install the available **Climate Scheduler** update in HACS, restart Home Assistant, and reload the dashboard. Home Assistant loads the updated card from the installed integration and changes its URL whenever the JavaScript changes.
+
+## Manual installation
+
+Copy `custom_components/climate_scheduler/` from the repository into the `custom_components/` folder next to `configuration.yaml`. Restart Home Assistant, then enable the integration and add the card as described above. The Home Assistant host only needs the copied files.
 
 ## Card settings
 
@@ -32,7 +44,9 @@ default_temperature: 21
 
 ## Development and updates
 
-Edit `frontend/climate-scheduler.js` for the card interface or `custom_components/climate_scheduler/` for the integration. Run the same installation script to copy the updated files. After changing the frontend, bump the resource query parameter (for example, from `?v=1` to `?v=2`) and reload the dashboard in your browser or the Companion App. After changing the Python code, restart Home Assistant.
+Edit `custom_components/climate_scheduler/frontend/climate-scheduler.js` for the card interface. Run `./scripts/install.sh /path/to/config` to validate the JavaScript and copy the integration to a Home Assistant configuration directory. The script uses Node.js (22 or later recommended) and rsync on the development machine. With no arguments, it prepares `dist/custom_components/climate_scheduler/` for manual copying. Restart Home Assistant and reload the dashboard after installing changes.
+
+HACS installs from the default branch when there are no GitHub releases. For versioned updates, bump `version` in the integration's `manifest.json`, push the change, then publish a GitHub release with a matching tag such as `v0.3.0`. HACS can install straight from the repository, with the JavaScript already bundled alongside the Python code. [HACS versioning guide](https://www.hacs.xyz/docs/publish/start/#versions)
 
 Home Assistant stores each entity’s schedule, presets, and manual timer in `climate_scheduler.json` in its configuration directory. Manual heating takes precedence until the timer expires or you select the stop button. The current schedule then resumes. If the entity has no schedule, Home Assistant restores the previous mode and setpoint.
 
@@ -57,7 +71,7 @@ node --test tests/frontend.test.mjs
 
 ### Recreating the test container
 
-If the `climate-scheduler-test` container was removed, recreate it with the same local configuration. If you are starting with a fresh `.test-ha` directory, follow the **First installation** steps as well.
+If the `climate-scheduler-test` container was removed, recreate it with the same local configuration. If you are starting with a fresh `.test-ha` directory, enable the integration and add the card after starting the container.
 
 ```sh
 mkdir -p .test-ha

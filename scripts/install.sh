@@ -2,6 +2,7 @@
 set -eu
 
 project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+component_dir="$project_dir/custom_components/climate_scheduler"
 
 if [ "$#" -gt 1 ]; then
     printf 'Usage: %s [HA-config-directory]\n' "$0" >&2
@@ -18,9 +19,8 @@ else
     destination="$project_dir/dist"
 fi
 
-node --check "$project_dir/frontend/climate-scheduler.js"
-mkdir -p "$destination/custom_components/climate_scheduler" "$destination/www"
-rsync -rc --exclude '__pycache__/' "$project_dir/custom_components/climate_scheduler/" \
+node --check "$component_dir/frontend/climate-scheduler.js"
+mkdir -p "$destination/custom_components/climate_scheduler"
+rsync -rc --exclude '__pycache__/' "$component_dir/" \
     "$destination/custom_components/climate_scheduler/"
-rsync -c "$project_dir/frontend/climate-scheduler.js" "$destination/www/"
 printf 'Climate Scheduler copied to %s\n' "$destination"

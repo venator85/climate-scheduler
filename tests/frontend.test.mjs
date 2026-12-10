@@ -4,7 +4,7 @@ import test from "node:test";
 globalThis.HTMLElement = class {};
 globalThis.customElements = { get: () => true };
 const { bandsFromSlots, slotsFromBands, boundariesFromBands, placeBand, toggleSlots, normalizeTemperature, currentSlotAt } =
-  await import("../frontend/climate-scheduler.js");
+  await import("../custom_components/climate_scheduler/frontend/climate-scheduler.js");
 
 test("removing a quarter splits a band and preserves each temperature", () => {
   const slots = slotsFromBands([{ start: 24, end: 29, temperature: 21.5 }]);

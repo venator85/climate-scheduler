@@ -2,14 +2,16 @@
 
 from asyncio import Lock
 from datetime import UTC, datetime
+from hashlib import sha256
 import json
 import logging
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
-from homeassistant.components import websocket_api
+from homeassistant.components import frontend, websocket_api
 from homeassistant.components.climate import ClimateEntityFeature, HVACMode
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, callback
@@ -302,6 +304,14 @@ class Scheduler:
 
 
 async def async_setup(hass: HomeAssistant, _config: dict) -> bool:
+    card_path = Path(__file__).with_name("frontend") / "climate-scheduler.js"
+    card_url = "/climate_scheduler/climate-scheduler.js"
+    source = await hass.async_add_executor_job(card_path.read_bytes)
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(card_url, str(card_path), cache_headers=True)]
+    )
+    frontend.add_extra_js_url(hass, f"{card_url}?v={sha256(source).hexdigest()[:10]}")
+
     for command in (watch, apply, save_preset, start_manual, stop_manual):
         websocket_api.async_register_command(hass, command)
     return True
