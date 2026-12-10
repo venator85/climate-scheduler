@@ -81,7 +81,7 @@ def _read(path):
         or envelope.get("version") != 1
         or not isinstance(envelope.get("entities"), dict)
     ):
-        raise ValueError("Formato dei dati Climate Scheduler non valido.")
+        raise ValueError("Invalid Climate Scheduler data format.")
     return envelope["entities"]
 
 
@@ -236,9 +236,9 @@ class Scheduler:
     async def update(self, entity, msg, user, context):
         async with self.lock:
             if not self.active:
-                raise ValueError("Climate Scheduler non è attivo.")
+                raise ValueError("Climate Scheduler is not enabled.")
             if not user.permissions.check_entity(entity, POLICY_CONTROL):
-                raise ValueError("Controllo del termostato non autorizzato.")
+                raise ValueError("You do not have permission to control this thermostat.")
             action = msg["type"].split("/")[1]
             previous = self.entities.get(entity, EMPTY_ENTITY)
             override = previous.get("override")
@@ -247,19 +247,19 @@ class Scheduler:
                 if not active_override(override, now):
                     return {"state": self.snapshot(entity, user), "pending": False}
                 if override["ends_at"] != msg["ends_at"]:
-                    raise ValueError("Il timer è cambiato. Riprova usando il timer corrente.")
+                    raise ValueError("The timer has changed. Try again using the current timer.")
                 item = {**previous, "override": {**override, "ends_at": epoch_ms(now)}}
             else:
                 state = self.hass.states.get(entity)
                 if not _available(state):
-                    raise ValueError("Il termostato non è disponibile.")
+                    raise ValueError("The thermostat is unavailable.")
                 attrs = state.attributes
                 modes = attrs.get("hvac_modes", [])
                 if HVACMode.HEAT not in modes or not attrs.get("supported_features", 0) & ClimateEntityFeature.TARGET_TEMPERATURE:
-                    raise ValueError("Il termostato deve supportare il riscaldamento con temperatura impostabile.")
+                    raise ValueError("The thermostat must support heating with a target temperature.")
                 if action == "start_manual":
                     if active_override(override, now):
-                        raise ValueError("È già in corso un’accensione manuale.")
+                        raise ValueError("Manual heating is already active.")
                     item = {**previous, "override": {
                         "ends_at": manual_deadline(now, msg["minutes"]),
                         "temperature": validate_temperature(msg["temperature"], attrs["min_temp"], attrs["max_temp"]),
@@ -273,7 +273,7 @@ class Scheduler:
                 else:
                     plan = validate_schedule(msg["schedule"], attrs["min_temp"], attrs["max_temp"])
                     if plan["fallback"]["mode"] == "off" and HVACMode.OFF not in modes:
-                        raise ValueError("Il termostato non supporta lo spegnimento. Scegli una temperatura fuori fascia.")
+                        raise ValueError("The thermostat has no off mode. Choose a temperature for outside scheduled times.")
                     item = self.update_schedule(previous, action, msg, {"value": plan, "unit": self.unit})
 
             await self.save_item(entity, item)
@@ -290,14 +290,14 @@ class Scheduler:
     def update_schedule(previous, action, msg, stored):
         if action == "apply":
             if msg["revision"] != previous["revision"]:
-                raise ValueError("Programmazione modificata altrove. Chiudi e riapri la modifica.")
+                raise ValueError("The schedule was edited elsewhere. Close and reopen the editor.")
             return {**previous, "schedule": stored, "revision": previous["revision"] + 1}
         name = msg["name"].strip()
         if not 1 <= len(name) <= 60:
-            raise ValueError("Il nome del preset deve avere da 1 a 60 caratteri.")
+            raise ValueError("The preset name must be between 1 and 60 characters.")
         presets = previous["presets"]
         if any(preset["name"].casefold() == name.casefold() for preset in presets):
-            raise ValueError("Esiste già un preset con questo nome.")
+            raise ValueError("A preset with this name already exists.")
         return {**previous, "presets": [*presets, {"name": name, **stored}]}
 
 
@@ -332,12 +332,12 @@ def _scheduler(hass, connection, msg):
     if not entity.startswith("climate.") or not connection.user.permissions.check_entity(
         entity, POLICY_READ
     ):
-        connection.send_error(msg["id"], "unauthorized", "Entità climate non accessibile.")
+        connection.send_error(msg["id"], "unauthorized", "You do not have access to this climate entity.")
         return None
     scheduler = hass.data.get(DOMAIN)
     if scheduler is None:
         connection.send_error(
-            msg["id"], "not_loaded", "Aggiungi l’integrazione Climate Scheduler in Home Assistant."
+            msg["id"], "not_loaded", "Add the Climate Scheduler integration in Home Assistant."
         )
     return scheduler
 
@@ -418,7 +418,7 @@ async def _update(hass, connection, msg):
     if scheduler is None:
         return
     if not connection.user.permissions.check_entity(msg["entity_id"], POLICY_CONTROL):
-        connection.send_error(msg["id"], "unauthorized", "Controllo del termostato non autorizzato.")
+        connection.send_error(msg["id"], "unauthorized", "You do not have permission to control this thermostat.")
         return
     try:
         result = await scheduler.update(msg["entity_id"], msg, connection.user, connection.context(msg))
@@ -427,7 +427,7 @@ async def _update(hass, connection, msg):
     except (OSError, HomeAssistantError):
         _LOGGER.exception("Could not store the Climate Scheduler data")
         connection.send_error(
-            msg["id"], "storage_error", "Impossibile salvare la modifica su Home Assistant."
+            msg["id"], "storage_error", "Could not save your changes in Home Assistant."
         )
     else:
         connection.send_result(msg["id"], result)

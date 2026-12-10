@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1408" height="1172" viewBox="0 0 1408 1172" role="img" aria-labelledby="title description" xml:lang="it">
-<title id="title">Climate Scheduler per Home Assistant</title>
-<desc id="description">Mockup della card e della configurazione, del popup desktop con 96 quarti d’ora e del popup smartphone con navigazione per blocchi di sei ore. Due fasce sono programmate ogni giorno: dalle 06:00 alle 08:30 a 21 °C e dalle 14:00 alle 16:00 a 22 °C. Fuori fascia il riscaldamento è spento.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1408" height="1172" viewBox="0 0 1408 1172" role="img" aria-labelledby="title description" xml:lang="en">
+<title id="title">Climate Scheduler for Home Assistant</title>
+<desc id="description">Mockup of the card, its settings, and the schedule editors for desktop and mobile. The desktop editor shows all 96 quarter-hour slots. On mobile, the slots are grouped into six-hour blocks. The daily schedule has two time ranges, 06:00 to 08:30 at 21 °C and 14:00 to 16:00 at 22 °C. Heating is off outside scheduled times.</desc>
 <defs>
   <g id="clock" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5h3.5"/>
@@ -19,19 +19,19 @@
 </defs>
 <rect x="0" y="0" width="1408" height="1172" rx="0" fill="#eef3f6"/>
 <text x="40" y="62" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="41" font-weight="700" letter-spacing="-1.4" fill="#182b36">Climate Scheduler</text>
-<text x="42" y="94" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4a6271">Pianificazione giornaliera del riscaldamento</text>
+<text x="42" y="94" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="16" font-weight="400" letter-spacing="0" fill="#4a6271">Daily heating schedule</text>
 <rect x="1192" y="45" width="176" height="38" rx="19" fill="#e1ecf2"/>
 <use href="#home" transform="translate(1205 52) scale(1)" class="icon icon-blue"/>
 <text x="1238" y="69" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#096285">Home Assistant</text>
 <path d="M40 119L1368 119" class="rule" fill="none"/>
-<text x="41" y="148" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.35" fill="#466170">CARD IN DASHBOARD</text>
-<g transform="translate(40 162)" aria-label="Card in dashboard">
+<text x="41" y="148" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.35" fill="#466170">DASHBOARD CARD</text>
+<g transform="translate(40 162)" aria-label="Dashboard card">
 <rect x="0" y="4" width="425" height="194" rx="16" fill="#e4ecf1"/>
 <rect x="0" y="0" width="425" height="194" rx="16" fill="#fff" stroke="#d3dee6"/>
 <rect x="20" y="18" width="38" height="38" rx="10" fill="#e2f1f7"/>
 <use href="#clock" transform="translate(27 25) scale(1)" class="icon icon-blue"/>
 <text x="70" y="33" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-0.3" fill="#182b36">Climate Scheduler</text>
-<text x="70" y="53" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#516675">Riscaldamento casa</text>
+<text x="70" y="53" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#516675">Home heating</text>
 <rect x="361" y="14" width="44" height="44" rx="9" fill="#f1f5f7"/>
 <use href="#pencil" transform="translate(372 25) scale(0.92)" class="icon icon-blue"/>
 <path d="M20 67L405 67" class="rule" fill="none"/>
@@ -41,35 +41,35 @@
 <text x="20" y="126" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36" style="font-variant-numeric:tabular-nums">14:00–16:00</text>
 <text x="405" y="126" text-anchor="end" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36" style="font-variant-numeric:tabular-nums">22 °C</text>
 <path d="M20 138L405 138" class="rule" fill="none"/>
-<text x="20" y="168" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Nelle altre fasce</text>
-<text x="405" y="168" text-anchor="end" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Spento</text>
+<text x="20" y="168" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Outside scheduled times</text>
+<text x="405" y="168" text-anchor="end" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Off</text>
 </g>
-<text x="486" y="148" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.35" fill="#466170">CONFIGURAZIONE DELLA CARD</text>
-<g transform="translate(485 162)" aria-label="Configurazione della card">
+<text x="486" y="148" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.35" fill="#466170">CARD SETTINGS</text>
+<g transform="translate(485 162)" aria-label="Card settings">
 <rect x="0" y="4" width="433" height="194" rx="16" fill="#e4ecf1"/>
 <rect x="0" y="0" width="433" height="194" rx="16" fill="#fff" stroke="#d3dee6"/>
 <text x="20" y="36" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-0.3" fill="#182b36">Climate Scheduler</text>
-<text x="20" y="67" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Entità climate</text>
+<text x="20" y="67" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Climate entity</text>
 <rect x="20" y="76" width="393" height="59" rx="8" fill="#ffffff" stroke="#bdced9"/>
 <use href="#thermostat" transform="translate(31 94) scale(1)" class="icon icon-blue"/>
-<text x="65" y="101" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Riscaldamento casa</text>
-<text x="65" y="121" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#516675">climate.riscaldamento_casa</text>
+<text x="65" y="101" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Home heating</text>
+<text x="65" y="121" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#516675">climate.home_heating</text>
 <use href="#chevron" transform="translate(377 93) scale(1)" class="icon"/>
 <rect x="326" y="142" width="87" height="44" rx="8" fill="#09688d"/>
-<text x="369.5" y="169" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#ffffff">Salva</text>
+<text x="369.5" y="169" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#ffffff">Save</text>
 </g>
-<text x="41" y="389" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.35" fill="#466170">POPUP DI MODIFICA · DESKTOP</text>
-<g transform="translate(40 402)" aria-label="Popup di modifica desktop">
+<text x="41" y="389" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.35" fill="#466170">SCHEDULE EDITOR · DESKTOP</text>
+<g transform="translate(40 402)" aria-label="Desktop schedule editor">
 <rect x="0" y="4" width="878" height="730" rx="16" fill="#e4ecf1"/>
 <rect x="0" y="0" width="878" height="730" rx="16" fill="#fff" stroke="#d3dee6"/>
-<text x="24" y="34" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-0.3" fill="#182b36">Modifica programmazione</text>
-<text x="24" y="56" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#516675">Riscaldamento casa · Ogni giorno</text>
+<text x="24" y="34" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-0.3" fill="#182b36">Edit schedule</text>
+<text x="24" y="56" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#516675">Home heating · Every day</text>
 <rect x="810" y="14" width="44" height="44" rx="9" fill="#f1f5f7"/>
 <use href="#close" transform="translate(820 24) scale(1)" class="icon"/>
 <path d="M0 71L878 71" class="rule" fill="none"/>
-<text x="24" y="99" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Fasce orarie</text>
-<text x="854" y="99" text-anchor="end" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#516675">Ogni quadratino vale 15 min</text>
-<g transform="translate(24 124)" aria-label="Ora 00:00">
+<text x="24" y="99" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Time slots</text>
+<text x="854" y="99" text-anchor="end" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#516675">Each square represents 15 min</text>
+<g transform="translate(24 124)" aria-label="Hour starting at 00:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">00:00</text>
 <g class="slot off" data-time="00:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -88,7 +88,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(235 124)" aria-label="Ora 01:00">
+<g transform="translate(235 124)" aria-label="Hour starting at 01:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">01:00</text>
 <g class="slot off" data-time="01:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -107,7 +107,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(446 124)" aria-label="Ora 02:00">
+<g transform="translate(446 124)" aria-label="Hour starting at 02:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">02:00</text>
 <g class="slot off" data-time="02:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -126,7 +126,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(657 124)" aria-label="Ora 03:00">
+<g transform="translate(657 124)" aria-label="Hour starting at 03:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">03:00</text>
 <g class="slot off" data-time="03:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -145,7 +145,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(24 187)" aria-label="Ora 04:00">
+<g transform="translate(24 187)" aria-label="Hour starting at 04:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">04:00</text>
 <g class="slot off" data-time="04:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -164,7 +164,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(235 187)" aria-label="Ora 05:00">
+<g transform="translate(235 187)" aria-label="Hour starting at 05:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">05:00</text>
 <g class="slot off" data-time="05:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -183,7 +183,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(446 187)" aria-label="Ora 06:00">
+<g transform="translate(446 187)" aria-label="Hour starting at 06:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">06:00</text>
 <g class="slot on" data-time="06:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#09688d"/>
@@ -206,7 +206,7 @@
 <path d="m173.5 14 2 2 4-4" fill="none" stroke="#fff" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 </g>
-<g transform="translate(657 187)" aria-label="Ora 07:00">
+<g transform="translate(657 187)" aria-label="Hour starting at 07:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">07:00</text>
 <g class="slot on" data-time="07:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#09688d"/>
@@ -229,7 +229,7 @@
 <path d="m173.5 14 2 2 4-4" fill="none" stroke="#fff" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 </g>
-<g transform="translate(24 250)" aria-label="Ora 08:00">
+<g transform="translate(24 250)" aria-label="Hour starting at 08:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">08:00</text>
 <g class="slot on" data-time="08:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#09688d"/>
@@ -250,7 +250,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(235 250)" aria-label="Ora 09:00">
+<g transform="translate(235 250)" aria-label="Hour starting at 09:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">09:00</text>
 <g class="slot off" data-time="09:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -269,7 +269,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(446 250)" aria-label="Ora 10:00">
+<g transform="translate(446 250)" aria-label="Hour starting at 10:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">10:00</text>
 <g class="slot off" data-time="10:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -288,7 +288,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(657 250)" aria-label="Ora 11:00">
+<g transform="translate(657 250)" aria-label="Hour starting at 11:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">11:00</text>
 <g class="slot off" data-time="11:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -307,7 +307,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(24 313)" aria-label="Ora 12:00">
+<g transform="translate(24 313)" aria-label="Hour starting at 12:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">12:00</text>
 <g class="slot off" data-time="12:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -326,7 +326,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(235 313)" aria-label="Ora 13:00">
+<g transform="translate(235 313)" aria-label="Hour starting at 13:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">13:00</text>
 <g class="slot off" data-time="13:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -345,7 +345,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(446 313)" aria-label="Ora 14:00">
+<g transform="translate(446 313)" aria-label="Hour starting at 14:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">14:00</text>
 <g class="slot on" data-time="14:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#09688d"/>
@@ -368,7 +368,7 @@
 <path d="m173.5 14 2 2 4-4" fill="none" stroke="#fff" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 </g>
-<g transform="translate(657 313)" aria-label="Ora 15:00">
+<g transform="translate(657 313)" aria-label="Hour starting at 15:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">15:00</text>
 <g class="slot on" data-time="15:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#09688d"/>
@@ -391,7 +391,7 @@
 <path d="m173.5 14 2 2 4-4" fill="none" stroke="#fff" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 </g>
-<g transform="translate(24 376)" aria-label="Ora 16:00">
+<g transform="translate(24 376)" aria-label="Hour starting at 16:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">16:00</text>
 <g class="slot off" data-time="16:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -410,7 +410,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(235 376)" aria-label="Ora 17:00">
+<g transform="translate(235 376)" aria-label="Hour starting at 17:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">17:00</text>
 <g class="slot off" data-time="17:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -429,7 +429,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(446 376)" aria-label="Ora 18:00">
+<g transform="translate(446 376)" aria-label="Hour starting at 18:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">18:00</text>
 <g class="slot off" data-time="18:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -448,7 +448,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(657 376)" aria-label="Ora 19:00">
+<g transform="translate(657 376)" aria-label="Hour starting at 19:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">19:00</text>
 <g class="slot off" data-time="19:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -467,7 +467,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(24 439)" aria-label="Ora 20:00">
+<g transform="translate(24 439)" aria-label="Hour starting at 20:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">20:00</text>
 <g class="slot off" data-time="20:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -486,7 +486,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(235 439)" aria-label="Ora 21:00">
+<g transform="translate(235 439)" aria-label="Hour starting at 21:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">21:00</text>
 <g class="slot off" data-time="21:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -505,7 +505,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(446 439)" aria-label="Ora 22:00">
+<g transform="translate(446 439)" aria-label="Hour starting at 22:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">22:00</text>
 <g class="slot off" data-time="22:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -524,7 +524,7 @@
 <text x="164.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(657 439)" aria-label="Ora 23:00">
+<g transform="translate(657 439)" aria-label="Hour starting at 23:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">23:00</text>
 <g class="slot off" data-time="23:00">
 <rect x="3.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -544,8 +544,8 @@
 </g>
 </g>
 <path d="M24 507L854 507" class="rule" fill="none"/>
-<text x="24" y="537" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Temperature per fascia</text>
-<text x="475" y="537" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Nelle altre fasce</text>
+<text x="24" y="537" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Temperatures by time range</text>
+<text x="475" y="537" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Outside scheduled times</text>
 <text x="24" y="573" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36" style="font-variant-numeric:tabular-nums">06:00–08:30</text>
 <rect x="259" y="546" width="150" height="44" rx="8" fill="#ffffff" stroke="#bdced9"/>
 <path d="M303 553L303 583" class="rule" fill="none"/>
@@ -561,9 +561,9 @@
 <path d="M442 530L442 640" class="rule" fill="none"/>
 <circle cx="484" cy="568" r="8.5" fill="#ffffff" stroke="#09688d" stroke-width="1.65"/>
 <circle cx="484" cy="568" r="4.3" fill="#09688d"/>
-<text x="503" y="573" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Spegni</text>
+<text x="503" y="573" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Turn off</text>
 <circle cx="484" cy="618" r="8.5" fill="#ffffff" stroke="#758995" stroke-width="1.65"/>
-<text x="503" y="623" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Temperatura</text>
+<text x="503" y="623" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Temperature</text>
 <rect x="704" y="596" width="150" height="44" rx="8" fill="#f5f7f9" stroke="#dce4e9"/>
 <path d="M748 603L748 633" class="rule" fill="none"/>
 <path d="M810 603L810 633" class="rule" fill="none"/>
@@ -571,33 +571,33 @@
 <text x="779" y="623" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#5b6d79" style="font-variant-numeric:tabular-nums">17 °C</text>
 <path d="M0 660L878 660" class="rule" fill="none"/>
 <rect x="24" y="673" width="194" height="44" rx="8" fill="#ffffff" stroke="#bdced9"/>
-<text x="37" y="700" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Carica preset</text>
+<text x="37" y="700" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Load preset</text>
 <use href="#chevron" transform="translate(184 683) scale(1)" class="icon"/>
 <rect x="230" y="673" width="183" height="44" rx="8" fill="#ffffff" stroke="#bdced9"/>
 <use href="#save" transform="translate(242 686) scale(0.75)" class="icon icon-blue"/>
-<text x="265" y="700" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#096285">Salva come preset</text>
-<text x="690.0" y="700" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#096285">Annulla</text>
+<text x="265" y="700" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#096285">Save as preset</text>
+<text x="690.0" y="700" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#096285">Cancel</text>
 <rect x="743" y="673" width="111" height="44" rx="8" fill="#09688d"/>
-<text x="798.5" y="700" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#ffffff">Applica</text>
+<text x="798.5" y="700" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#ffffff">Apply</text>
 </g>
-<text x="951" y="148" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.35" fill="#466170">POPUP DI MODIFICA · SMARTPHONE</text>
-<g transform="translate(950 162)" aria-label="Popup di modifica smartphone">
+<text x="951" y="148" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.35" fill="#466170">SCHEDULE EDITOR · MOBILE</text>
+<g transform="translate(950 162)" aria-label="Mobile schedule editor">
 <rect x="0" y="4" width="418" height="970" rx="16" fill="#e4ecf1"/>
 <rect x="0" y="0" width="418" height="970" rx="16" fill="#fff" stroke="#d3dee6"/>
-<text x="20" y="39" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-0.3" fill="#182b36">Modifica programmazione</text>
-<text x="20" y="63" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#516675">Riscaldamento casa · Ogni giorno</text>
+<text x="20" y="39" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-0.3" fill="#182b36">Edit schedule</text>
+<text x="20" y="63" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#516675">Home heating · Every day</text>
 <rect x="354" y="16" width="44" height="44" rx="9" fill="#f1f5f7"/>
 <use href="#close" transform="translate(364 26) scale(1)" class="icon"/>
 <path d="M0 84L418 84" class="rule" fill="none"/>
-<text x="20" y="115" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Fasce orarie</text>
-<text x="20" y="138" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#516675">Ogni quadratino vale 15 min</text>
+<text x="20" y="115" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Time slots</text>
+<text x="20" y="138" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#516675">Each square represents 15 min</text>
 <rect x="20" y="153" width="378" height="46" rx="10" fill="#edf2f5"/>
 <text x="67.25" y="181" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#182b36" style="font-variant-numeric:tabular-nums">00–06</text>
 <rect x="116.5" y="155" width="90.5" height="42" rx="8" fill="#ffffff" stroke="#6aadc8"/>
 <text x="161.75" y="181" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#096285" style="font-variant-numeric:tabular-nums">06–12</text>
 <text x="256.25" y="181" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#182b36" style="font-variant-numeric:tabular-nums">12–18</text>
 <text x="350.75" y="181" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="13" font-weight="400" letter-spacing="0" fill="#182b36" style="font-variant-numeric:tabular-nums">18–24</text>
-<g transform="translate(20 226)" aria-label="Ora 06:00">
+<g transform="translate(20 226)" aria-label="Hour starting at 06:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">06:00</text>
 <g class="slot on" data-time="06:00">
 <rect x="2.5" y="7" width="40" height="40" rx="7" fill="#09688d"/>
@@ -620,7 +620,7 @@
 <path d="m166.5 14 2 2 4-4" fill="none" stroke="#fff" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 </g>
-<g transform="translate(218 226)" aria-label="Ora 07:00">
+<g transform="translate(218 226)" aria-label="Hour starting at 07:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">07:00</text>
 <g class="slot on" data-time="07:00">
 <rect x="2.5" y="7" width="40" height="40" rx="7" fill="#09688d"/>
@@ -643,7 +643,7 @@
 <path d="m166.5 14 2 2 4-4" fill="none" stroke="#fff" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 </g>
-<g transform="translate(20 291)" aria-label="Ora 08:00">
+<g transform="translate(20 291)" aria-label="Hour starting at 08:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">08:00</text>
 <g class="slot on" data-time="08:00">
 <rect x="2.5" y="7" width="40" height="40" rx="7" fill="#09688d"/>
@@ -664,7 +664,7 @@
 <text x="157.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(218 291)" aria-label="Ora 09:00">
+<g transform="translate(218 291)" aria-label="Hour starting at 09:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">09:00</text>
 <g class="slot off" data-time="09:00">
 <rect x="2.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -683,7 +683,7 @@
 <text x="157.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(20 356)" aria-label="Ora 10:00">
+<g transform="translate(20 356)" aria-label="Hour starting at 10:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">10:00</text>
 <g class="slot off" data-time="10:00">
 <rect x="2.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -702,7 +702,7 @@
 <text x="157.5" y="33" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0" fill="#354d5c" style="font-variant-numeric:tabular-nums">:45</text>
 </g>
 </g>
-<g transform="translate(218 356)" aria-label="Ora 11:00">
+<g transform="translate(218 356)" aria-label="Hour starting at 11:00">
 <text x="2.5" y="0" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="0" fill="#465e6d" style="font-variant-numeric:tabular-nums">11:00</text>
 <g class="slot off" data-time="11:00">
 <rect x="2.5" y="7" width="40" height="40" rx="7" fill="#edf2f5" stroke="#d7e2e8"/>
@@ -722,7 +722,7 @@
 </g>
 </g>
 <path d="M20 423L398 423" class="rule" fill="none"/>
-<text x="20" y="456" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Temperature per fascia</text>
+<text x="20" y="456" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Temperatures by time range</text>
 <text x="20" y="494" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36" style="font-variant-numeric:tabular-nums">06:00–08:30</text>
 <rect x="248" y="467" width="150" height="44" rx="8" fill="#ffffff" stroke="#bdced9"/>
 <path d="M292 474L292 504" class="rule" fill="none"/>
@@ -736,29 +736,29 @@
 <path d="M265 540h10m106 0h-10m5 -5v10" fill="none" stroke="#096285" stroke-width="1.5" stroke-linecap="round"/>
 <text x="323" y="545" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36" style="font-variant-numeric:tabular-nums">22 °C</text>
 <path d="M20 576L398 576" class="rule" fill="none"/>
-<text x="20" y="608" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Nelle altre fasce</text>
+<text x="20" y="608" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Outside scheduled times</text>
 <circle cx="29" cy="638" r="8.5" fill="#ffffff" stroke="#09688d" stroke-width="1.65"/>
 <circle cx="29" cy="638" r="4.3" fill="#09688d"/>
-<text x="48" y="643" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Spegni</text>
+<text x="48" y="643" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Turn off</text>
 <circle cx="29" cy="686" r="8.5" fill="#ffffff" stroke="#758995" stroke-width="1.65"/>
-<text x="48" y="691" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Temperatura</text>
+<text x="48" y="691" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Temperature</text>
 <rect x="248" y="664" width="150" height="44" rx="8" fill="#f5f7f9" stroke="#dce4e9"/>
 <path d="M292 671L292 701" class="rule" fill="none"/>
 <path d="M354 671L354 701" class="rule" fill="none"/>
 <path d="M265 686h10m106 0h-10m5 -5v10" fill="none" stroke="#7a8a95" stroke-width="1.5" stroke-linecap="round"/>
 <text x="323" y="691" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#5b6d79" style="font-variant-numeric:tabular-nums">17 °C</text>
 <path d="M20 728L398 728" class="rule" fill="none"/>
-<text x="20" y="760" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Preset</text>
+<text x="20" y="760" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0" fill="#182b36">Presets</text>
 <rect x="20" y="773" width="183" height="44" rx="8" fill="#ffffff" stroke="#bdced9"/>
-<text x="33" y="800" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Carica preset</text>
+<text x="33" y="800" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" font-weight="400" letter-spacing="0" fill="#182b36">Load preset</text>
 <use href="#chevron" transform="translate(169 783) scale(1)" class="icon"/>
 <rect x="215" y="773" width="183" height="44" rx="8" fill="#ffffff" stroke="#bdced9"/>
 <use href="#save" transform="translate(227 786) scale(0.75)" class="icon icon-blue"/>
-<text x="250" y="800" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#096285">Salva come preset</text>
+<text x="250" y="800" text-anchor="start" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#096285">Save as preset</text>
 <path d="M0 878L418 878" class="rule" fill="none"/>
 <rect x="20" y="894" width="129" height="44" rx="8" fill="#ffffff" stroke="#bdced9"/>
-<text x="84.5" y="921" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#096285">Annulla</text>
+<text x="84.5" y="921" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#096285">Cancel</text>
 <rect x="161" y="894" width="237" height="44" rx="8" fill="#09688d"/>
-<text x="279.5" y="921" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#ffffff">Applica</text>
+<text x="279.5" y="921" text-anchor="middle" font-family="Roboto, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="0" fill="#ffffff">Apply</text>
 </g>
 </svg>

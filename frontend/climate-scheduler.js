@@ -2,7 +2,7 @@ const DOMAIN = "climate_scheduler";
 const CARD = "climate-scheduler";
 const DEFAULT_TITLE = "Climate Scheduler";
 const SLOT_COUNT = 96;
-const numberFormat = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 3 });
+const numberFormat = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 3 });
 
 const icons = {
   clock: 'M12 7v5h4 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
@@ -110,22 +110,22 @@ function makeGrid() {
         slots.push(`<button class="slot" data-slot="${slot}" aria-label="${range(slot, slot + 1)}"
           aria-pressed="false"><span>${time(slot).slice(2)}</span></button>`);
       }
-      hours.push(`<div class="hour-group" role="group" aria-label="Ora ${time(start)}">
-        <button class="hour" data-hour="${start}" aria-label="Seleziona o deseleziona l’ora delle ${time(start)}"
+      hours.push(`<div class="hour-group" role="group" aria-label="Hour starting at ${time(start)}">
+        <button class="hour" data-hour="${start}" aria-label="Toggle the hour starting at ${time(start)}"
           aria-pressed="false">${time(start)}</button><div class="slots">${slots.join("")}</div></div>`);
     }
     periods.push(`<div class="period" data-group="${period}">${hours.join("")}</div>`);
   }
-  return `<nav class="periods" aria-label="Parte della giornata">${periodButtons.join("")}</nav>
+  return `<nav class="periods" aria-label="Time of day">${periodButtons.join("")}</nav>
     <div class="grid">${periods.join("")}</div>`;
 }
 
 function stepper(key, label, unit) {
   return `<div class="stepper">
-    <button data-adjust="-1" data-key="${key}" aria-label="Abbassa la temperatura ${label}">−</button>
+    <button data-adjust="-1" data-key="${key}" aria-label="Lower the temperature ${label}">−</button>
     <label class="temperature"><input type="number" step="any" inputmode="decimal" data-temperature="${key}"
-      aria-label="Temperatura ${label}"><span>${unit}</span></label>
-    <button data-adjust="1" data-key="${key}" aria-label="Alza la temperatura ${label}">+</button>
+      aria-label="Temperature ${label}"><span>${unit}</span></label>
+    <button data-adjust="1" data-key="${key}" aria-label="Raise the temperature ${label}">+</button>
   </div>`;
 }
 
@@ -133,10 +133,10 @@ function manualField(key, label, unit) {
   return `<div class="manual-field">
     <label for="manual-${key}">${label}</label>
     <div class="stepper">
-      <button type="button" data-manual-step="-1" aria-label="Diminuisci ${label.toLowerCase()}">−</button>
+      <button type="button" data-manual-step="-1" aria-label="Decrease ${label.toLowerCase()}">−</button>
       <div class="temperature"><input id="manual-${key}" type="number" inputmode="decimal" required>
         <span id="manual-${key}-unit">${unit}</span></div>
-      <button type="button" data-manual-step="1" aria-label="Aumenta ${label.toLowerCase()}">+</button>
+      <button type="button" data-manual-step="1" aria-label="Increase ${label.toLowerCase()}">+</button>
     </div>
   </div>`;
 }
@@ -159,13 +159,13 @@ class ClimateSchedulerCard extends HTMLElement {
           <span class="clock">${icon("clock")}</span>
           <div class="title"><h2 id="card-title">${DEFAULT_TITLE}</h2><p id="entity"></p></div>
           <div class="card-controls">
-            <div id="manual-pill" aria-label="Accensione manuale in corso" role="group" hidden>
+            <div id="manual-pill" aria-label="Manual heating active" role="group" hidden>
               ${icon("flame")} <span id="manual-countdown" role="timer"></span>
               <span aria-hidden="true">∙</span> <span id="manual-target"></span>
             </div>
-            <button class="icon flame-button" id="manual-open" aria-label="Accensione manuale" disabled>${icon("flame")}</button>
-            <button class="icon" id="manual-stop" aria-label="Interrompi accensione manuale" hidden>${icon("stop")}</button>
-            <button class="icon" id="edit" aria-label="Modifica programmazione" disabled>${icon("pencil")}</button>
+            <button class="icon flame-button" id="manual-open" aria-label="Manual heating" disabled>${icon("flame")}</button>
+            <button class="icon" id="manual-stop" aria-label="Stop manual heating" hidden>${icon("stop")}</button>
+            <button class="icon" id="edit" aria-label="Edit schedule" disabled>${icon("pencil")}</button>
           </div>
         </header>
         <div id="summary" class="summary" aria-live="polite"></div>
@@ -173,63 +173,63 @@ class ClimateSchedulerCard extends HTMLElement {
       </ha-card>
       <dialog aria-labelledby="dialog-title">
         <header class="dialog-header">
-          <div><h2 id="dialog-title">Modifica programmazione</h2><p id="dialog-entity"></p></div>
-          <button class="icon" id="close" aria-label="Chiudi" autofocus>${icon("close")}</button>
+          <div><h2 id="dialog-title">Edit schedule</h2><p id="dialog-entity"></p></div>
+          <button class="icon" id="close" aria-label="Close" autofocus>${icon("close")}</button>
         </header>
         <div class="dialog-scroll">
           <section aria-labelledby="grid-label">
             <div class="grid-heading">
-              <h3 id="grid-label">Fasce orarie</h3>
-              <button id="interval-mode" aria-pressed="false">Modalità intervallo</button>
+              <h3 id="grid-label">Time slots</h3>
+              <button id="interval-mode" aria-pressed="false">Range mode</button>
             </div>
             <div class="interval-prompt">
-              <p id="interval-hint" role="status">Ogni quadratino vale 15 min</p>
-              <button id="interval-midnight" aria-label="Termina alle 24:00" hidden>24:00</button>
+              <p id="interval-hint" role="status">Each square represents 15 min</p>
+              <button id="interval-midnight" aria-label="End at 24:00" hidden>24:00</button>
             </div>
             ${makeGrid()}
           </section>
           <div class="settings">
             <section aria-labelledby="bands-label">
-              <h3 id="bands-label">Temperature per fascia</h3><div id="bands"></div>
+              <h3 id="bands-label">Temperatures by time range</h3><div id="bands"></div>
             </section>
             <fieldset>
-              <legend>Nelle altre fasce</legend>
-              <label class="radio"><input type="radio" name="fallback" value="off"> Spegni</label>
+              <legend>Outside scheduled times</legend>
+              <label class="radio"><input type="radio" name="fallback" value="off"> Turn off</label>
               <div class="fallback-row"><label class="radio"><input type="radio" name="fallback" value="heat">
-                Temperatura</label><div id="fallback-stepper"></div></div>
+                Temperature</label><div id="fallback-stepper"></div></div>
             </fieldset>
           </div>
           <form id="preset-form" hidden>
-            <label for="preset-name">Nome del preset</label>
+            <label for="preset-name">Preset name</label>
             <div><input id="preset-name" type="text" maxlength="60" required autocomplete="off">
-              <button type="submit" class="primary">Salva</button>
-              <button type="button" class="quiet" id="close-preset">Annulla</button></div>
+              <button type="submit" class="primary">Save</button>
+              <button type="button" class="quiet" id="close-preset">Cancel</button></div>
           </form>
         </div>
         <div id="message" class="notice" role="status" hidden></div>
         <footer class="dialog-footer">
           <div class="presets">
-            <select id="load-preset" aria-label="Carica preset"></select>
-            <button id="new-preset">Salva come preset</button>
+            <select id="load-preset" aria-label="Load preset"></select>
+            <button id="new-preset">Save as preset</button>
           </div>
           <div class="actions">
-            <button id="cancel" class="quiet">Annulla</button>
-            <button id="apply" class="primary">Applica</button>
+            <button id="cancel" class="quiet">Cancel</button>
+            <button id="apply" class="primary">Apply</button>
           </div>
         </footer>
       </dialog>
       <dialog class="manual-dialog" id="manual-dialog" aria-labelledby="manual-title">
         <header class="dialog-header">
-          <div><h2 id="manual-title">Accensione manuale</h2><p id="manual-entity"></p></div>
-          <button class="icon" id="manual-close" aria-label="Chiudi" autofocus>${icon("close")}</button>
+          <div><h2 id="manual-title">Manual heating</h2><p id="manual-entity"></p></div>
+          <button class="icon" id="manual-close" aria-label="Close" autofocus>${icon("close")}</button>
         </header>
         <form id="manual-form">
           <div class="dialog-scroll manual-fields">
-            ${manualField("temperature", "Temperatura obiettivo", "°C")}
-            ${manualField("duration", "Durata", "h")}
+            ${manualField("temperature", "Target temperature", "°C")}
+            ${manualField("duration", "Duration", "h")}
           </div>
           <div id="manual-message" class="notice" role="status" hidden></div>
-          <footer class="dialog-footer manual-footer"><button id="manual-submit" class="primary">Avvia</button></footer>
+          <footer class="dialog-footer manual-footer"><button id="manual-submit" class="primary">Start</button></footer>
         </form>
       </dialog>`;
 
@@ -282,13 +282,13 @@ class ClimateSchedulerCard extends HTMLElement {
 
   setConfig(config) {
     if (config.entity && !/^climate\.\w+$/.test(config.entity)) {
-      throw new Error("Seleziona un’entità di tipo climate.");
+      throw new Error("Select a climate entity.");
     }
     if (config.title !== undefined && typeof config.title !== "string") {
-      throw new Error("Il titolo della card deve essere un testo.");
+      throw new Error("The card title must be text.");
     }
     if (config.default_temperature !== undefined && !Number.isFinite(config.default_temperature)) {
-      throw new Error("La temperatura predefinita deve essere un numero.");
+      throw new Error("The default temperature must be a number.");
     }
     this.config = config;
     if (config.entity === this.entity) {
@@ -358,7 +358,7 @@ class ClimateSchedulerCard extends HTMLElement {
     } catch (error) {
       if (this.watch !== watch) return;
       this.watch = undefined;
-      this.watchError = error.message || "Impossibile caricare la programmazione.";
+      this.watchError = error.message || "Could not load the schedule.";
       this.renderCard();
     }
   }
@@ -408,7 +408,7 @@ class ClimateSchedulerCard extends HTMLElement {
       const message = document.createElement("p");
       message.textContent = this.watchError;
       const retry = document.createElement("button");
-      retry.textContent = "Riprova";
+      retry.textContent = "Retry";
       retry.addEventListener("click", () => {
         this.watchError = "";
         this.renderCard();
@@ -420,27 +420,27 @@ class ClimateSchedulerCard extends HTMLElement {
 
     const schedule = this.snapshot?.schedule;
     if (!schedule) {
-      summary.textContent = !this.entity ? "Seleziona un termostato nella configurazione della card."
-        : !this.snapshot ? "Caricamento della programmazione…"
-        : "Nessuna programmazione attiva.";
+      summary.textContent = !this.entity ? "Select a thermostat in the card settings."
+        : !this.snapshot ? "Loading schedule…"
+        : "No active schedule.";
     } else {
       const displayTemp = (value) => `${numberFormat.format(value)} ${this.unit}`;
       const activeIndicator = this.climate?.attributes.hvac_action === "heating"
-        ? `<span class="active-flame" role="img" aria-label="Fascia in corso, riscaldamento attivo">${icon("flame")}</span>`
-        : '<span class="active-dot" role="img" aria-label="Fascia in corso"></span>';
+        ? `<span class="active-flame" role="img" aria-label="Current time range, heating active">${icon("flame")}</span>`
+        : '<span class="active-dot" role="img" aria-label="Current time range"></span>';
       const bands = schedule.bands.map(({ start, end, temperature }) => {
         const indicator = !this.manualActive && start <= this.currentSlot && this.currentSlot < end
           ? activeIndicator
           : "";
         return `<div><dt>${range(start, end)}${indicator}</dt><dd>${displayTemp(temperature)}</dd></div>`;
       });
-      const fallback = schedule.fallback.mode === "off" ? "Spento" : displayTemp(schedule.fallback.temperature);
-      summary.innerHTML = `<dl>${bands.join("")}<div><dt>Nelle altre fasce</dt><dd>${fallback}</dd></div></dl>`;
+      const fallback = schedule.fallback.mode === "off" ? "Off" : displayTemp(schedule.fallback.temperature);
+      summary.innerHTML = `<dl>${bands.join("")}<div><dt>Outside scheduled times</dt><dd>${fallback}</dd></div></dl>`;
     }
     if (this.snapshot && !this.available) {
       const status = document.createElement("p");
       status.className = "muted";
-      status.textContent = "Termostato non disponibile.";
+      status.textContent = "Thermostat unavailable.";
       summary.append(status);
     }
   }
@@ -461,8 +461,8 @@ class ClimateSchedulerCard extends HTMLElement {
         temperature: normalizeTemperature(fahrenheit ? 63 : 17, this.limits),
       },
     };
-    this.$("#dialog-entity").textContent = `${this.entityName} · Ogni giorno`;
-    this.$("#fallback-stepper").innerHTML = stepper("fallback", "fuori fascia", this.unit);
+    this.$("#dialog-entity").textContent = `${this.entityName} · Every day`;
+    this.$("#fallback-stepper").innerHTML = stepper("fallback", "outside scheduled times", this.unit);
     this.hidePresetForm();
     this.setNotice("#notice", "");
     this.setNotice("#message", "");
@@ -560,10 +560,10 @@ class ClimateSchedulerCard extends HTMLElement {
       this.receive(response.state);
       if (starting) this.manualDialog.close();
       this.setNotice("#notice", response.pending
-        ? "Home Assistant riproverà a comandare il termostato." : "");
+        ? "Home Assistant will retry sending the command to the thermostat." : "");
     } catch (error) {
       if (entity === this.entity) {
-        this.setNotice(starting ? "#manual-message" : "#notice", error.message || "Comando non riuscito.");
+        this.setNotice(starting ? "#manual-message" : "#notice", error.message || "Could not send the command.");
       }
     } finally {
       fields.inert = false;
@@ -611,8 +611,8 @@ class ClimateSchedulerCard extends HTMLElement {
       const start = Number(button.dataset.hour);
       const active = this.slots.slice(start, start + 4).filter((value) => value !== null).length;
       button.setAttribute("aria-pressed", active === 4 ? "true" : active ? "mixed" : "false");
-      button.setAttribute("aria-label", this.intervalMode ? `Usa le ${time(start)} come confine`
-        : `Seleziona o deseleziona l’ora delle ${time(start)}`);
+      button.setAttribute("aria-label", this.intervalMode ? `Use ${time(start)} as a boundary`
+        : `Toggle the hour starting at ${time(start)}`);
     }
   }
 
@@ -621,9 +621,9 @@ class ClimateSchedulerCard extends HTMLElement {
     this.$("#interval-mode").setAttribute("aria-pressed", this.intervalMode);
     this.$("#interval-midnight").hidden = !choosingEnd;
     this.$("#interval-hint").textContent = message ?? (this.intervalMode
-      ? choosingEnd ? `Inizio ${time(this.intervalStart)}. Tocca l’ultimo quarto d’ora da includere.`
-        : "Tocca il primo quarto d’ora da includere."
-      : "Ogni quadratino vale 15 min");
+      ? choosingEnd ? `Starts at ${time(this.intervalStart)}. Select the last 15-minute slot to include.`
+        : "Select the first 15-minute slot to include."
+      : "Each square represents 15 min");
   }
 
   pickIntervalBoundary(slot, end = slot) {
@@ -635,14 +635,14 @@ class ClimateSchedulerCard extends HTMLElement {
       return;
     }
     if (end <= start) {
-      this.drawIntervalControls(`Tocca il quarto delle ${time(start)} o uno successivo.`);
+      this.drawIntervalControls(`Select the slot starting at ${time(start)} or a later slot.`);
       return;
     }
     placeBand(this.slots, this.bandBoundaries, start, end, this.defaultTemperature);
     this.intervalMode = false;
     this.intervalStart = null;
     this.highlightedBand = start;
-    this.drawIntervalControls(`Fascia ${range(start, end)} aggiunta.`);
+    this.drawIntervalControls(`Added ${range(start, end)}.`);
     this.drawGrid();
     this.drawBands();
     this.$(".band-row[data-highlighted]").scrollIntoView({ block: "nearest" });
@@ -652,8 +652,8 @@ class ClimateSchedulerCard extends HTMLElement {
     const bands = bandsFromSlots(this.slots, this.bandBoundaries);
     this.$("#bands").innerHTML = bands.length ? bands.map(({ start, end }) => {
       const hours = range(start, end);
-      return `<div class="band-row"${start === this.highlightedBand ? " data-highlighted" : ""}><span>${hours}</span>${stepper(start, `dalle ${time(start)} alle ${time(end)}`, this.unit)}</div>`;
-    }).join("") : '<p class="muted">Nessuna fascia selezionata.</p>';
+      return `<div class="band-row"${start === this.highlightedBand ? " data-highlighted" : ""}><span>${hours}</span>${stepper(start, `from ${time(start)} to ${time(end)}`, this.unit)}</div>`;
+    }).join("") : '<p class="muted">No time slots selected.</p>';
     for (const band of bands) this.drawStepper(band.start, band.temperature);
   }
 
@@ -677,7 +677,7 @@ class ClimateSchedulerCard extends HTMLElement {
 
   drawPresets() {
     const select = this.$("#load-preset");
-    select.replaceChildren(new Option("Carica preset", ""));
+    select.replaceChildren(new Option("Load preset", ""));
     this.snapshot.presets.forEach(({ name }, index) => select.add(new Option(name, String(index))));
     this.updateActions();
   }
@@ -799,13 +799,13 @@ class ClimateSchedulerCard extends HTMLElement {
       if (action === "apply") {
         this.closeEditor(true);
         this.setNotice("#notice", response.pending
-          ? "Programmazione salvata. Home Assistant riproverà a comandare il termostato." : "");
+          ? "Schedule saved. Home Assistant will retry sending the command to the thermostat." : "");
       } else {
         this.hidePresetForm();
-        this.setNotice("#message", "Preset salvato.");
+        this.setNotice("#message", "Preset saved.");
       }
     } catch (error) {
-      if (entity === this.entity) this.setNotice("#message", error.message || "Salvataggio non riuscito.");
+      if (entity === this.entity) this.setNotice("#message", error.message || "Could not save your changes.");
     } finally {
       this.busy = false;
       this.$(".dialog-scroll").inert = false;
@@ -829,9 +829,9 @@ class ClimateSchedulerEditor extends HTMLElement {
           border: 1px solid var(--divider-color, #b9c9d4); border-radius: 8px;
           color: var(--primary-text-color, #182b36); background: var(--card-background-color, white); }
       </style>
-      <label>Entità climate<select></select></label>
-      <label>Titolo della card<input id="title" type="text" placeholder="${DEFAULT_TITLE}"></label>
-      <label><span id="temperature-label">Temperatura predefinita per le nuove fasce (°C)</span>
+      <label>Climate entity<select></select></label>
+      <label>Card title<input id="title" type="text" placeholder="${DEFAULT_TITLE}"></label>
+      <label><span id="temperature-label">Default temperature for new time ranges (°C)</span>
         <input id="default-temperature" type="number" step="any" inputmode="decimal" placeholder="21"></label>`;
     this.select = this.shadowRoot.querySelector("select");
     this.titleInput = this.shadowRoot.querySelector("#title");
@@ -871,7 +871,7 @@ class ClimateSchedulerEditor extends HTMLElement {
     if (unit !== this.unit) {
       this.unit = unit;
       this.shadowRoot.querySelector("#temperature-label").textContent =
-        `Temperatura predefinita per le nuove fasce (${unit})`;
+        `Default temperature for new time ranges (${unit})`;
       this.temperatureInput.placeholder = defaultBandTemperature(unit);
     }
     this.entities = Object.values(hass.states)
@@ -887,7 +887,7 @@ class ClimateSchedulerEditor extends HTMLElement {
     const key = JSON.stringify([entity, choices]);
     if (key === this.rendered) return;
     this.rendered = key;
-    this.select.replaceChildren(new Option("Seleziona un termostato", ""));
+    this.select.replaceChildren(new Option("Select a thermostat", ""));
     for (const [id, name] of choices) this.select.add(new Option(`${name} (${id})`, id));
     if (entity && !choices.some(([id]) => id === entity)) this.select.add(new Option(entity, entity));
     this.select.value = entity;
@@ -1053,7 +1053,7 @@ if (!customElements.get(CARD)) {
   (window.customCards ??= []).push({
     type: CARD,
     name: DEFAULT_TITLE,
-    description: "Pianifica il riscaldamento giornaliero a intervalli di 15 minuti.",
+    description: "Schedule daily heating in 15-minute increments.",
   });
 }
 
